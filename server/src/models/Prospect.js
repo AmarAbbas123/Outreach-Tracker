@@ -137,6 +137,12 @@ const prospectSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    listName: {
+      type: String,
+      trim: true,
+      default: 'General',
+      index: true,
+    },
     country: {
       type: String,
       trim: true,
@@ -186,6 +192,7 @@ const prospectSchema = new mongoose.Schema(
 prospectSchema.index({ workspace: 1, campaign: 1, domain: 1 }, { unique: true });
 prospectSchema.index({ workspace: 1, status: 1 });
 prospectSchema.index({ workspace: 1, domain: 1 });
+prospectSchema.index({ workspace: 1, listName: 1 });
 
 export default mongoose.model('Prospect', prospectSchema);
 

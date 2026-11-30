@@ -141,7 +141,7 @@ export default function Clients() {
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Total Clients</span>
             <Building size={15} className="text-indigo-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totalClients}</div>
+          <div className="text-2xl font-medium text-gray-700 tracking-tight">{totalClients}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">{showArchived ? 'Including archived' : 'Active clients'}</div>
         </div>
 
@@ -150,7 +150,7 @@ export default function Clients() {
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Campaigns</span>
             <Target size={15} className="text-indigo-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totalCampaigns}</div>
+          <div className="text-2xl font-medium text-gray-700 tracking-tight">{totalCampaigns}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Across displayed clients</div>
         </div>
 
@@ -159,7 +159,7 @@ export default function Clients() {
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Prospects</span>
             <Users size={15} className="text-purple-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totalProspects}</div>
+          <div className="text-2xl font-medium text-gray-700 tracking-tight">{totalProspects}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Contacted & queued</div>
         </div>
 
@@ -168,7 +168,7 @@ export default function Clients() {
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Won Links</span>
             <Award size={15} className="text-emerald-600" />
           </div>
-          <div className="text-2xl font-semibold text-emerald-600 tracking-tight">{totalWon}</div>
+          <div className="text-2xl font-medium text-emerald-600 tracking-tight">{totalWon}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Verified live backlinks</div>
         </div>
       </div>

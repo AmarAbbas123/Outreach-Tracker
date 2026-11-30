@@ -17,6 +17,9 @@ import {
   Download,
   Sparkles,
   Database,
+  Folder,
+  ListFilter,
+  Tag,
 } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '../api/client'
@@ -43,6 +46,7 @@ export interface Prospect {
   contactName?: string
   contactEmail?: string
   niche?: string
+  listName?: string
   country?: string
   metrics: {
     dr: number
@@ -106,6 +110,7 @@ export default function Prospects() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<ProspectStatus | 'all'>('all')
   const [campaignFilter, setCampaignFilter] = useState<string>('all')
+  const [listFilter, setListFilter] = useState<string>('all')
   const [page, setPage] = useState(1)
   const limit = 25
 
@@ -116,11 +121,13 @@ export default function Prospects() {
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [bulkTagInput, setBulkTagInput] = useState('')
   const [showBulkTagModal, setShowBulkTagModal] = useState(false)
+  const [bulkListInput, setBulkListInput] = useState('')
+  const [showBulkListModal, setShowBulkListModal] = useState(false)
 
   const handleDownloadFixedTemplate = () => {
     const csvContent =
-      'domain,page_url,contact_name,contact_email,niche,country,dr,traffic,tags,notes\n' +
-      'example.com,https://example.com/write-for-us,Sam Lee,sam@example.com,Fitness,United Kingdom,45,12000,guest-post;fitness,Accepts guest posts\n'
+      'domain,page_url,contact_name,contact_email,niche,list_name,country,dr,traffic,tags,notes\n' +
+      'example.com,https://example.com/write-for-us,Sam Lee,sam@example.com,Travel,Travel Sites,United Kingdom,45,12000,guest-post;travel,Accepts guest posts\n'
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -133,12 +140,13 @@ export default function Prospects() {
 
   // 1. Fetch Prospects
   const { data: prospectsData, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['prospects', { page, limit, statusFilter, campaignFilter, search }],
+    queryKey: ['prospects', { page, limit, statusFilter, campaignFilter, listFilter, search }],
     queryFn: async () => {
       const params: Record<string, any> = { page, limit }
       if (search.trim()) params.q = search.trim()
       if (statusFilter !== 'all') params.status = statusFilter
       if (campaignFilter !== 'all') params.campaign = campaignFilter
+      if (listFilter !== 'all') params.listName = listFilter
 
       const res = await api.get('/prospects', { params })
       return res.data.data
@@ -154,10 +162,21 @@ export default function Prospects() {
     },
   })
 
+  // 3. Fetch Distinct Named Lists
+  const { data: listsData } = useQuery<{ lists: { name: string; count: number; lastAddedAt?: string }[] }>({
+    queryKey: ['prospect-lists', campaignFilter],
+    queryFn: async () => {
+      const params = campaignFilter !== 'all' ? `?campaign=${campaignFilter}` : ''
+      const res = await api.get(`/prospects/lists${params}`)
+      return res.data?.data
+    },
+  })
+
   const prospects: Prospect[] = prospectsData?.prospects || []
   const total = prospectsData?.pagination?.total || 0
   const totalPages = prospectsData?.pagination?.totalPages || 1
   const campaigns: CampaignOption[] = campaignsData || []
+  const prospectLists = listsData?.lists || []
 
   // 3. Status Change Mutation
   const updateStatusMutation = useMutation({
@@ -182,15 +201,24 @@ export default function Prospects() {
 
   // 5. Bulk Actions Mutation
   const bulkActionMutation = useMutation({
-    mutationFn: async (payload: { action: 'status' | 'tag' | 'delete'; ids: string[]; status?: ProspectStatus; tag?: string }) => {
+    mutationFn: async (payload: {
+      action: 'status' | 'tag' | 'delete' | 'list'
+      ids: string[]
+      status?: ProspectStatus
+      tag?: string
+      listName?: string
+    }) => {
       const res = await api.post('/prospects/bulk', payload)
       return res.data
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['prospects'] })
+      queryClient.invalidateQueries({ queryKey: ['prospect-lists'] })
       setSelected([])
       setShowBulkTagModal(false)
       setBulkTagInput('')
+      setShowBulkListModal(false)
+      setBulkListInput('')
     },
   })
 
@@ -232,6 +260,11 @@ export default function Prospects() {
   const handleBulkAddTag = () => {
     if (!bulkTagInput.trim()) return
     bulkActionMutation.mutate({ action: 'tag', ids: selected, tag: bulkTagInput.trim() })
+  }
+
+  const handleBulkList = () => {
+    if (!bulkListInput.trim()) return
+    bulkActionMutation.mutate({ action: 'list', ids: selected, listName: bulkListInput.trim() })
   }
 
   const handleBulkScrape = async () => {
@@ -350,13 +383,113 @@ export default function Prospects() {
             </div>
           </div>
 
+          {/* Named Prospect Lists Strip */}
+          <div className="bg-white rounded-2xl border border-gray-200/80 p-3.5 shadow-2xs space-y-2.5">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2">
+                <Folder size={15} className="text-indigo-600" />
+                <h4 className="text-xs font-semibold text-gray-800 uppercase tracking-wider">
+                  Prospect Lists
+                </h4>
+                <span className="text-[11px] px-2 py-0.2 rounded-full bg-slate-100 text-slate-600 font-mono">
+                  {prospectLists.length} {prospectLists.length === 1 ? 'list' : 'lists'}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowImportModal(true)}
+                  className="inline-flex items-center gap-1.5 text-xs text-indigo-600 hover:text-indigo-700 font-medium px-2.5 py-1 rounded-lg hover:bg-indigo-50 transition-colors cursor-pointer"
+                >
+                  <Upload size={13} />
+                  <span>Upload & Name New List</span>
+                </button>
+              </div>
+            </div>
+
+            {/* List Pills */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar flex-wrap sm:flex-nowrap">
+              <button
+                type="button"
+                onClick={() => {
+                  setListFilter('all')
+                  setPage(1)
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                  listFilter === 'all'
+                    ? 'bg-indigo-600 text-white shadow-2xs'
+                    : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/70'
+                }`}
+              >
+                <span>All Prospects</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                    listFilter === 'all' ? 'bg-indigo-700/80 text-white' : 'bg-slate-200 text-slate-600'
+                  }`}
+                >
+                  {total}
+                </span>
+              </button>
+
+              {prospectLists.map((l) => (
+                <button
+                  key={l.name}
+                  type="button"
+                  onClick={() => {
+                    setListFilter(l.name)
+                    setPage(1)
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                    listFilter === l.name
+                      ? 'bg-indigo-600 text-white shadow-2xs'
+                      : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/70'
+                  }`}
+                >
+                  <Folder
+                    size={12}
+                    className={listFilter === l.name ? 'text-indigo-200' : 'text-slate-400'}
+                  />
+                  <span>{l.name}</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                      listFilter === l.name ? 'bg-indigo-700/80 text-white' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    {l.count}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {listFilter !== 'all' && (
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-indigo-900 bg-indigo-50/50 -mx-3.5 -mb-3.5 p-2.5 rounded-b-2xl">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-gray-500">Currently viewing list:</span>
+                  <strong className="text-indigo-700 font-semibold">{listFilter}</strong>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setListFilter('all')
+                    setPage(1)
+                  }}
+                  className="text-[11px] text-gray-500 hover:text-indigo-600 font-medium inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <X size={12} />
+                  <span>Show all prospects</span>
+                </button>
+              </div>
+            )}
+          </div>
+
       {/* Toolbar */}
       <div className="flex items-center gap-3 flex-wrap">
         <div className="relative flex-1 min-w-56">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
-            placeholder="Search domain, contact name, email, or niche…"
+            placeholder="Search domain, contact name, email, niche, or list…"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value)
@@ -366,6 +499,23 @@ export default function Prospects() {
           />
         </div>
 
+        {/* List Filter Dropdown */}
+        <select
+          value={listFilter}
+          onChange={(e) => {
+            setListFilter(e.target.value)
+            setPage(1)
+          }}
+          className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white font-medium text-gray-700"
+        >
+          <option value="all">All Lists</option>
+          {prospectLists.map((l) => (
+            <option key={l.name} value={l.name}>
+              📁 {l.name} ({l.count})
+            </option>
+          ))}
+        </select>
+
         {/* Campaign Filter */}
         <select
           value={campaignFilter}
@@ -373,7 +523,7 @@ export default function Prospects() {
             setCampaignFilter(e.target.value)
             setPage(1)
           }}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+          className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white font-medium text-gray-700"
         >
           <option value="all">All Campaigns</option>
           {campaigns.map((c) => (
@@ -390,7 +540,7 @@ export default function Prospects() {
             setStatusFilter(e.target.value as ProspectStatus | 'all')
             setPage(1)
           }}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+          className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white font-medium text-gray-700"
         >
           <option value="all">All Statuses</option>
           {(Object.keys(statusLabels) as ProspectStatus[]).map((s) => (
@@ -430,12 +580,22 @@ export default function Prospects() {
               ))}
             </select>
 
+            {/* Bulk Move to List Button */}
+            <button
+              onClick={() => setShowBulkListModal(true)}
+              className="px-2.5 py-1.5 text-xs font-medium border border-indigo-200 rounded-lg bg-white text-indigo-900 hover:bg-indigo-100 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Folder size={12} />
+              <span>Assign to List…</span>
+            </button>
+
             {/* Bulk Tag Button */}
             <button
               onClick={() => setShowBulkTagModal(true)}
-              className="px-2.5 py-1.5 text-xs font-medium border border-indigo-200 rounded-lg bg-white text-indigo-900 hover:bg-indigo-100 transition-colors"
+              className="px-2.5 py-1.5 text-xs font-medium border border-indigo-200 rounded-lg bg-white text-indigo-900 hover:bg-indigo-100 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
             >
-              Add Tag…
+              <Tag size={12} />
+              <span>Add Tag…</span>
             </button>
 
             {/* Bulk Scrape / Enrich Button */}
@@ -528,6 +688,7 @@ export default function Prospects() {
                     />
                   </th>
                   <th className="px-4 py-3">Domain</th>
+                  <th className="px-4 py-3 hidden sm:table-cell">List</th>
                   <th className="px-4 py-3">Contact</th>
                   <th className="px-4 py-3 hidden md:table-cell">Campaign</th>
                   <th className="px-4 py-3">Status</th>
@@ -568,6 +729,22 @@ export default function Prospects() {
                           {p.pageUrl}
                         </p>
                       )}
+                    </td>
+
+                    {/* List */}
+                    <td className="px-4 py-3 hidden sm:table-cell whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setListFilter(p.listName || 'General')
+                          setPage(1)
+                        }}
+                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 border border-indigo-100 hover:border-indigo-200 transition-colors cursor-pointer"
+                        title={`Filter to list "${p.listName || 'General'}"`}
+                      >
+                        <Folder size={11} className="text-indigo-500 shrink-0" />
+                        <span className="truncate max-w-[110px]">{p.listName || 'General'}</span>
+                      </button>
                     </td>
 
                     {/* Contact */}
@@ -631,7 +808,7 @@ export default function Prospects() {
                       <div className="text-xs text-gray-600 space-y-0.5">
                         <div>
                           <span className="text-gray-400">DR:</span>{' '}
-                          <span className="font-semibold">{p.metrics?.dr ?? 0}</span>
+                          <span className="font-medium text-gray-700">{p.metrics?.dr ?? 0}</span>
                         </div>
                         {p.metrics?.traffic ? (
                           <div className="text-gray-400">
@@ -709,10 +886,13 @@ export default function Prospects() {
       {showAddModal && (
         <AddProspectModal
           campaigns={campaigns}
+          existingLists={prospectLists.map((l) => l.name)}
+          initialListName={listFilter !== 'all' ? listFilter : 'General'}
           onClose={() => setShowAddModal(false)}
           onSuccess={() => {
             setShowAddModal(false)
             queryClient.invalidateQueries({ queryKey: ['prospects'] })
+            queryClient.invalidateQueries({ queryKey: ['prospect-lists'] })
           }}
         />
       )}
@@ -721,9 +901,12 @@ export default function Prospects() {
       {showImportModal && (
         <ImportCSVModal
           campaigns={campaigns}
+          existingLists={prospectLists.map((l) => l.name)}
+          initialListName={listFilter !== 'all' ? listFilter : ''}
           onClose={() => setShowImportModal(false)}
           onSuccess={() => {
             queryClient.invalidateQueries({ queryKey: ['prospects'] })
+            queryClient.invalidateQueries({ queryKey: ['prospect-lists'] })
           }}
         />
       )}
@@ -764,6 +947,68 @@ export default function Prospects() {
           </div>
         </div>
       )}
+
+      {/* Bulk Assign to List Modal */}
+      {showBulkListModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
+            <div className="flex items-center gap-2 mb-2">
+              <Folder size={18} className="text-indigo-600" />
+              <h3 className="text-base font-semibold text-gray-900">Assign to Named List</h3>
+            </div>
+            <p className="text-xs text-gray-500 mb-4">
+              Group {selected.length} selected prospect(s) into a list (e.g. "Travel Sites").
+            </p>
+            <input
+              type="text"
+              placeholder="e.g. Travel Sites, SaaS Blogs, Media..."
+              value={bulkListInput}
+              onChange={(e) => setBulkListInput(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-3 font-medium"
+              autoFocus
+            />
+            {prospectLists.length > 0 && (
+              <div className="mb-4">
+                <span className="text-[11px] text-gray-400 block mb-1.5 font-medium">
+                  Or pick an existing list:
+                </span>
+                <div className="flex items-center gap-1.5 flex-wrap max-h-28 overflow-y-auto">
+                  {prospectLists.map((l) => (
+                    <button
+                      key={l.name}
+                      type="button"
+                      onClick={() => setBulkListInput(l.name)}
+                      className="px-2 py-0.5 rounded-md bg-gray-100 hover:bg-indigo-50 hover:text-indigo-600 text-gray-700 text-xs transition-colors cursor-pointer"
+                    >
+                      {l.name} ({l.count})
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowBulkListModal(false)
+                  setBulkListInput('')
+                }}
+                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={!bulkListInput.trim() || bulkActionMutation.isPending}
+                onClick={handleBulkList}
+                className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 disabled:opacity-50 transition-colors shadow-2xs cursor-pointer"
+              >
+                {bulkActionMutation.isPending ? 'Assigning…' : 'Assign to List'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
         </>
       )}
     </div>
@@ -774,16 +1019,21 @@ export default function Prospects() {
 
 function AddProspectModal({
   campaigns,
+  existingLists = [],
+  initialListName = 'General',
   onClose,
   onSuccess,
 }: {
   campaigns: CampaignOption[]
+  existingLists?: string[]
+  initialListName?: string
   onClose: () => void
   onSuccess: () => void
 }) {
   const [campaign, setCampaign] = useState(campaigns[0]?._id || '')
   const [newCampaignName, setNewCampaignName] = useState('')
   const [creatingCampaign, setCreatingCampaign] = useState(false)
+  const [listName, setListName] = useState(initialListName || 'General')
   const [domain, setDomain] = useState('')
   const [pageUrl, setPageUrl] = useState('')
   const [contactName, setContactName] = useState('')
@@ -847,6 +1097,7 @@ function AddProspectModal({
         contactName: contactName.trim(),
         contactEmail: contactEmail.trim(),
         niche: niche.trim(),
+        listName: listName.trim() || 'General',
         country: country.trim(),
         dr: dr !== '' ? Number(dr) : 0,
         traffic: traffic !== '' ? Number(traffic) : 0,
@@ -945,6 +1196,38 @@ function AddProspectModal({
                     {creatingCampaign ? 'Adding…' : '+ Add'}
                   </button>
                 </div>
+              </div>
+            )}
+          </div>
+
+          {/* Prospect List Name */}
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-semibold uppercase tracking-wider text-gray-600">
+                Prospect List Name
+              </label>
+              <span className="text-[11px] text-indigo-600 font-medium">e.g. Travel Sites</span>
+            </div>
+            <input
+              type="text"
+              placeholder="e.g. Travel Sites, SaaS Blogs, General..."
+              value={listName}
+              onChange={(e) => setListName(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
+            />
+            {existingLists.length > 0 && (
+              <div className="flex items-center gap-1.5 flex-wrap mt-1.5 text-xs text-gray-500">
+                <span className="text-[11px] text-gray-400 font-medium">Or pick existing list:</span>
+                {existingLists.slice(0, 6).map((ln) => (
+                  <button
+                    key={ln}
+                    type="button"
+                    onClick={() => setListName(ln)}
+                    className="px-2 py-0.5 rounded-md bg-gray-100 hover:bg-indigo-50 hover:text-indigo-600 text-gray-700 text-[11px] transition-colors cursor-pointer"
+                  >
+                    {ln}
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -1123,16 +1406,21 @@ function AddProspectModal({
 
 function ImportCSVModal({
   campaigns,
+  existingLists = [],
+  initialListName = '',
   onClose,
   onSuccess,
 }: {
   campaigns: CampaignOption[]
+  existingLists?: string[]
+  initialListName?: string
   onClose: () => void
   onSuccess: () => void
 }) {
   const [campaign, setCampaign] = useState(campaigns[0]?._id || '')
   const [newCampaignName, setNewCampaignName] = useState('')
   const [creatingCampaign, setCreatingCampaign] = useState(false)
+  const [listName, setListName] = useState(initialListName || '')
   const [file, setFile] = useState<File | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -1163,9 +1451,9 @@ function ImportCSVModal({
 
   const handleDownloadSample = () => {
     const csvContent =
-      'domain,page_url,contact_name,contact_email,niche,country,dr,traffic,tags\n' +
-      'hubspot.com,https://blog.hubspot.com/marketing/seo,Dharmesh Shah,editor@hubspot.com,Marketing,US,92,500000,"seo, inbound"\n' +
-      'searchenginejournal.com,,Roger Montti,roger@searchenginejournal.com,SEO,US,89,320000,"seo, tech"\n'
+      'domain,page_url,contact_name,contact_email,niche,list_name,country,dr,traffic,tags\n' +
+      'hubspot.com,https://blog.hubspot.com/marketing/seo,Dharmesh Shah,editor@hubspot.com,Marketing,SaaS Blogs,US,92,500000,"seo, inbound"\n' +
+      'lonelyplanet.com,https://lonelyplanet.com/contact,Sarah Miller,editorial@lonelyplanet.com,Travel,Travel Sites,US,88,450000,"travel, guide"\n'
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
@@ -1194,6 +1482,7 @@ function ImportCSVModal({
     const formData = new FormData()
     formData.append('file', file)
     formData.append('campaign', campaign)
+    formData.append('listName', listName.trim() || 'General')
 
     try {
       const res = await api.post('/prospects/import', formData, {
@@ -1341,6 +1630,42 @@ function ImportCSVModal({
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Prospect List Name */}
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600">
+                  Prospect List Name *
+                </label>
+                <span className="text-[11px] text-indigo-600 font-medium">e.g. Travel Sites</span>
+              </div>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Travel Sites, SaaS Blogs, Tech Reviewers..."
+                value={listName}
+                onChange={(e) => setListName(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
+              />
+              {existingLists && existingLists.length > 0 && (
+                <div className="flex items-center gap-1.5 flex-wrap mt-1.5 text-xs text-gray-500">
+                  <span className="text-[11px] text-gray-400 font-medium">Or pick existing list:</span>
+                  {existingLists.slice(0, 6).map((ln) => (
+                    <button
+                      key={ln}
+                      type="button"
+                      onClick={() => setListName(ln)}
+                      className="px-2 py-0.5 rounded-md bg-gray-100 hover:bg-indigo-50 hover:text-indigo-600 text-gray-700 text-[11px] transition-colors cursor-pointer"
+                    >
+                      {ln}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <p className="text-[11px] text-gray-400 mt-1">
+                Name your list so you can easily browse and filter all these prospects together with one click.
+              </p>
             </div>
 
             {/* File Drag & Drop / Input */}

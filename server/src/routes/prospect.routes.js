@@ -10,6 +10,7 @@ import {
 } from '../schemas/prospect.schema.js';
 import {
   listProspects,
+  getProspectLists,
   createProspect,
   getProspect,
   updateProspect,
@@ -41,6 +42,7 @@ const upload = multer({
 router.use(requireAuth);
 
 router.get('/', listProspects);
+router.get('/lists', getProspectLists);
 router.post('/', validate(createProspectSchema), createProspect);
 router.post('/bulk', validate(bulkActionSchema), bulkAction);
 router.post('/import', upload.single('file'), importCSV);

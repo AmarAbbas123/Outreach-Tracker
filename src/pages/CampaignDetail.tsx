@@ -471,7 +471,7 @@ export default function CampaignDetail() {
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
                   <Award size={14} className="text-emerald-600" /> Links Goal Progress
                 </span>
-                <span className="text-xs font-bold text-gray-800">
+                <span className="text-xs font-medium text-gray-700">
                   {stats.linksWon} / {stats.goalLinks} links ({stats.goalProgress}%)
                 </span>
               </div>
@@ -483,7 +483,7 @@ export default function CampaignDetail() {
               </div>
               <div className="flex justify-between items-center text-[11px] text-gray-400 mt-2">
                 <span>Remaining: {Math.max(0, stats.goalLinks - stats.linksWon)} links</span>
-                <span className="text-emerald-600 font-semibold">{stats.linksWon} live links verified</span>
+                <span className="text-emerald-600 font-medium">{stats.linksWon} live links verified</span>
               </div>
             </div>
 
@@ -493,7 +493,7 @@ export default function CampaignDetail() {
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
                   <DollarSign size={14} className="text-purple-600" /> Budget Spend Progress
                 </span>
-                <span className="text-xs font-bold text-gray-800">
+                <span className="text-xs font-medium text-gray-700">
                   ${stats.totalSpend.toLocaleString()} / ${stats.budget.toLocaleString()} ({stats.budgetProgress}%)
                 </span>
               </div>
@@ -505,7 +505,7 @@ export default function CampaignDetail() {
               </div>
               <div className="flex justify-between items-center text-[11px] text-gray-400 mt-2">
                 <span>Remaining: ${Math.max(0, stats.budget - stats.totalSpend).toLocaleString()}</span>
-                <span className="text-purple-600 font-semibold">Cost / link: ${stats.costPerLink}</span>
+                <span className="text-purple-600 font-medium">Cost / link: ${stats.costPerLink}</span>
               </div>
             </div>
           </div>
@@ -516,7 +516,7 @@ export default function CampaignDetail() {
               <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
                 Prospects
               </div>
-              <div className="text-2xl font-semibold text-gray-800 tracking-tight">{stats.prospectsCount}</div>
+              <div className="text-2xl font-medium text-gray-700 tracking-tight">{stats.prospectsCount}</div>
               <div className="text-[11px] text-gray-400 mt-0.5">Identified targets</div>
             </div>
 
@@ -524,7 +524,7 @@ export default function CampaignDetail() {
               <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
                 Emails Sent
               </div>
-              <div className="text-2xl font-semibold text-indigo-600 tracking-tight">{stats.emailsSent}</div>
+              <div className="text-2xl font-medium text-indigo-600 tracking-tight">{stats.emailsSent}</div>
               <div className="text-[11px] text-gray-400 mt-0.5">Pitched prospects</div>
             </div>
 
@@ -532,7 +532,7 @@ export default function CampaignDetail() {
               <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
                 Replies Received
               </div>
-              <div className="text-2xl font-semibold text-emerald-600 tracking-tight">{stats.replies}</div>
+              <div className="text-2xl font-medium text-emerald-600 tracking-tight">{stats.replies}</div>
               <div className="text-[11px] text-emerald-700 font-medium mt-0.5">{stats.replyRate}% reply rate</div>
             </div>
 
@@ -540,7 +540,7 @@ export default function CampaignDetail() {
               <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
                 Links Won
               </div>
-              <div className="text-2xl font-semibold text-gray-800 tracking-tight">{stats.linksWon}</div>
+              <div className="text-2xl font-medium text-gray-700 tracking-tight">{stats.linksWon}</div>
               <div className="text-[11px] text-gray-400 mt-0.5">Average ${stats.costPerLink}/link</div>
             </div>
           </div>
@@ -562,7 +562,7 @@ export default function CampaignDetail() {
                 { label: 'Lost', count: stats.statusBreakdown?.lost || 0, color: 'bg-rose-50 text-rose-700' },
               ].map((stage) => (
                 <div key={stage.label} className={`p-2.5 rounded-xl border border-gray-100 ${stage.color}`}>
-                  <div className="text-base font-semibold mb-0.5">{stage.count}</div>
+                  <div className="text-base font-medium mb-0.5">{stage.count}</div>
                   <div className="text-[10px] leading-tight font-medium">{stage.label}</div>
                 </div>
               ))}

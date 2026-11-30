@@ -290,19 +290,19 @@ export default function Home() {
         <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             <div>
-              <p className="text-2xl sm:text-3xl font-semibold text-gray-900">12M+</p>
+              <p className="text-2xl sm:text-3xl font-medium text-gray-800">12M+</p>
               <p className="text-xs text-gray-500 mt-0.5">Pages Scanned</p>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-semibold text-gray-900">99.4%</p>
+              <p className="text-2xl sm:text-3xl font-medium text-gray-800">99.4%</p>
               <p className="text-xs text-gray-500 mt-0.5">Verified Contacts</p>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-semibold text-gray-900">3.8x</p>
+              <p className="text-2xl sm:text-3xl font-medium text-gray-800">3.8x</p>
               <p className="text-xs text-gray-500 mt-0.5">Faster Outreach</p>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-semibold text-gray-900">45k+</p>
+              <p className="text-2xl sm:text-3xl font-medium text-gray-800">45k+</p>
               <p className="text-xs text-gray-500 mt-0.5">Backlinks Won</p>
             </div>
           </div>

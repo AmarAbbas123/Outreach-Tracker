@@ -214,7 +214,7 @@ export default function Campaigns() {
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Total Campaigns</span>
             <Target size={15} className="text-indigo-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totalCampaigns}</div>
+          <div className="text-2xl font-medium text-gray-700 tracking-tight">{totalCampaigns}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">{activeCount} currently active</div>
         </div>
 
@@ -223,7 +223,7 @@ export default function Campaigns() {
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Links Progress</span>
             <Award size={15} className="text-emerald-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800 tracking-tight">
+          <div className="text-2xl font-medium text-gray-700 tracking-tight">
             {totalWon} <span className="text-sm font-normal text-gray-400">/ {totalGoal}</span>
           </div>
           <div className="w-full bg-gray-100 rounded-full h-1.5 mt-2 overflow-hidden">
@@ -239,7 +239,7 @@ export default function Campaigns() {
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Budget Spend</span>
             <DollarSign size={15} className="text-purple-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800 tracking-tight">
+          <div className="text-2xl font-medium text-gray-700 tracking-tight">
             ${totalSpend.toLocaleString()} <span className="text-sm font-normal text-gray-400">/ ${totalBudget.toLocaleString()}</span>
           </div>
           <div className="w-full bg-gray-100 rounded-full h-1.5 mt-2 overflow-hidden">
@@ -255,7 +255,7 @@ export default function Campaigns() {
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Prospects in Play</span>
             <Users size={15} className="text-blue-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800 tracking-tight">
+          <div className="text-2xl font-medium text-gray-700 tracking-tight">
             {campaigns.reduce((acc, c) => acc + (c.prospectsCount || 0), 0)}
           </div>
           <div className="text-[11px] text-gray-400 mt-0.5">Across active pipelines</div>

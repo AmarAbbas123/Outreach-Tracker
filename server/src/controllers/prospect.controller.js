@@ -4,10 +4,10 @@ import Campaign from '../models/Campaign.js';
 import Blacklist from '../models/Blacklist.js';
 import normalizeDomain from '../utils/normalizeDomain.js';
 
-// GET /prospects?campaign=&status=&tag=&country=&q=&page=1&limit=25
+// GET /prospects?campaign=&status=&tag=&country=&listName=&q=&page=1&limit=25
 export const listProspects = async (req, res, next) => {
   try {
-    const { campaign, status, tag, country, q = '', page = 1, limit = 25 } = req.query;
+    const { campaign, status, tag, country, listName, q = '', page = 1, limit = 25 } = req.query;
     const workspaceId = req.workspaceId;
 
     const filter = { workspace: workspaceId };
@@ -16,6 +16,7 @@ export const listProspects = async (req, res, next) => {
     if (status && status !== 'all') filter.status = status;
     if (country && country !== 'all') filter.country = country;
     if (tag && tag !== 'all') filter.tags = tag;
+    if (listName && listName !== 'all') filter.listName = listName;
 
     if (q.trim()) {
       const searchRegex = { $regex: q.trim(), $options: 'i' };
@@ -24,6 +25,7 @@ export const listProspects = async (req, res, next) => {
         { contactName: searchRegex },
         { contactEmail: searchRegex },
         { niche: searchRegex },
+        { listName: searchRegex },
       ];
     }
 
@@ -58,6 +60,41 @@ export const listProspects = async (req, res, next) => {
   }
 };
 
+// GET /prospects/lists?campaign=
+export const getProspectLists = async (req, res, next) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const { campaign } = req.query;
+    const match = { workspace: workspaceId };
+    if (campaign && campaign !== 'all') match.campaign = campaign;
+
+    const rawLists = await Prospect.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: { $ifNull: ['$listName', 'General'] },
+          count: { $sum: 1 },
+          lastAddedAt: { $max: '$createdAt' },
+        },
+      },
+      { $sort: { count: -1, _id: 1 } },
+    ]);
+
+    const lists = rawLists.map((l) => ({
+      name: l._id || 'General',
+      count: l.count,
+      lastAddedAt: l.lastAddedAt,
+    }));
+
+    res.json({
+      success: true,
+      data: { lists },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 // POST /prospects
 export const createProspect = async (req, res, next) => {
   try {
@@ -68,6 +105,7 @@ export const createProspect = async (req, res, next) => {
       contactName,
       contactEmail,
       niche,
+      listName,
       country,
       dr,
       traffic,
@@ -148,6 +186,7 @@ export const createProspect = async (req, res, next) => {
       contactName: contactName || '',
       contactEmail: contactEmail ? contactEmail.toLowerCase().trim() : '',
       niche: niche || '',
+      listName: listName?.trim() || 'General',
       country: country || '',
       metrics: {
         dr: dr || 0,
@@ -369,6 +408,22 @@ export const bulkAction = async (req, res, next) => {
       });
     }
 
+    if (action === 'list') {
+      const { listName } = req.body;
+      if (!listName || !listName.trim()) {
+        return res.status(400).json({ success: false, message: 'List name is required.' });
+      }
+
+      await Prospect.updateMany(filter, {
+        $set: { listName: listName.trim() },
+      });
+
+      return res.json({
+        success: true,
+        message: `Assigned ${ids.length} prospect(s) to list "${listName.trim()}".`,
+      });
+    }
+
     res.status(400).json({ success: false, message: 'Unknown bulk action.' });
   } catch (err) {
     next(err);
@@ -378,7 +433,7 @@ export const bulkAction = async (req, res, next) => {
 // POST /prospects/import (CSV Upload)
 export const importCSV = async (req, res, next) => {
   try {
-    const { campaign } = req.body;
+    const { campaign, listName } = req.body;
     const workspaceId = req.workspaceId;
 
     if (!campaign) {
@@ -460,6 +515,8 @@ export const importCSV = async (req, res, next) => {
           .filter(Boolean);
       }
 
+      const rowListName = (listName || row.list_name || row.list || row.listname || 'General').trim();
+
       toInsert.push({
         workspace: workspaceId,
         campaign,
@@ -468,6 +525,7 @@ export const importCSV = async (req, res, next) => {
         contactName: row.contact_name || row.name || row.contact || '',
         contactEmail: (row.contact_email || row.email || '').toLowerCase().trim(),
         niche: row.niche || row.category || '',
+        listName: rowListName || 'General',
         country: row.country || '',
         metrics: {
           dr: Math.min(100, Math.max(0, parseInt(row.dr || row.domain_rating, 10) || 0)),

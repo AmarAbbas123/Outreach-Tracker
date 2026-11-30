@@ -606,7 +606,7 @@ export default function Settings() {
                 </div>
 
                 <div className="shrink-0 text-left sm:text-right">
-                  <div className="text-2xl font-semibold text-indigo-600">$49<span className="text-xs text-gray-400 font-normal">/mo</span></div>
+                  <div className="text-2xl font-medium text-indigo-600">$49<span className="text-xs text-gray-400 font-normal">/mo</span></div>
                   <span className="text-[10px] text-emerald-600 font-medium">Active Renewal</span>
                 </div>
               </div>

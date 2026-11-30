@@ -284,7 +284,7 @@ export default function ClientDetail() {
             <span className="text-xs font-medium uppercase tracking-wider text-gray-400">Campaigns</span>
             <Target size={16} className="text-indigo-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totals.campaignsCount}</div>
+          <div className="text-2xl font-medium text-gray-700 tracking-tight">{totals.campaignsCount}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Active & archived</div>
         </div>
 
@@ -293,7 +293,7 @@ export default function ClientDetail() {
             <span className="text-xs font-medium uppercase tracking-wider text-gray-400">Prospects</span>
             <Users size={16} className="text-purple-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totals.prospectsTotal}</div>
+          <div className="text-2xl font-medium text-gray-700 tracking-tight">{totals.prospectsTotal}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Total across campaigns</div>
         </div>
 
@@ -302,7 +302,7 @@ export default function ClientDetail() {
             <span className="text-xs font-medium uppercase tracking-wider text-gray-400">Won Links</span>
             <Award size={16} className="text-emerald-600" />
           </div>
-          <div className="text-2xl font-semibold text-emerald-600 tracking-tight">{totals.linksWon}</div>
+          <div className="text-2xl font-medium text-emerald-600 tracking-tight">{totals.linksWon}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Verified live backlinks</div>
         </div>
 
@@ -311,7 +311,7 @@ export default function ClientDetail() {
             <span className="text-xs font-medium uppercase tracking-wider text-gray-400">Link Win Rate</span>
             <Percent size={16} className="text-blue-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{winRate}%</div>
+          <div className="text-2xl font-medium text-gray-700 tracking-tight">{winRate}%</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Won per prospect</div>
         </div>
       </div>

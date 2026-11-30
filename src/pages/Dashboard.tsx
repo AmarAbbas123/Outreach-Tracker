@@ -336,7 +336,7 @@ export default function Dashboard() {
               {isReportLoading ? (
                 <div className="h-7 w-16 bg-slate-100 animate-pulse rounded-md my-0.5" />
               ) : (
-                <p className="text-2xl font-semibold text-gray-800 tracking-tight">{value}</p>
+                <p className="text-2xl font-medium text-gray-700 tracking-tight">{value}</p>
               )}
               <p className="text-[11px] text-gray-400 mt-0.5 truncate">{sub}</p>
             </div>
@@ -376,7 +376,7 @@ export default function Dashboard() {
                         <span>{s.label}</span>
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-gray-800">{s.count.toLocaleString()}</span>
+                        <span className="font-medium text-gray-700">{s.count.toLocaleString()}</span>
                         <span className="text-[11px] font-normal text-gray-400 w-10 text-right">
                           {s.pct}%
                         </span>
@@ -396,7 +396,7 @@ export default function Dashboard() {
 
           <div className="pt-4 mt-6 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <span>Overall Conversion Rate:</span>
-            <strong className="text-emerald-700 font-semibold">{kpis.overallConversion}%</strong>
+            <strong className="text-emerald-700 font-medium">{kpis.overallConversion}%</strong>
           </div>
         </div>
 
@@ -656,7 +656,7 @@ export default function Dashboard() {
                 <div className="pt-2 border-t border-slate-100 text-xs">
                   <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 mb-1">
                     <span>Links Goal</span>
-                    <span className="text-slate-700 font-semibold">
+                    <span className="text-slate-700 font-medium">
                       {camp.linksWon || 0} / {camp.goalLinks || 0}
                     </span>
                   </div>

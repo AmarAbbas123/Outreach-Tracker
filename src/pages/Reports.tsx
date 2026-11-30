@@ -357,7 +357,7 @@ export default function Reports() {
             <span className="text-[11px] font-medium text-gray-500">Prospects</span>
             <Users size={15} className="text-blue-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800">{kpis.totalProspects}</div>
+          <div className="text-2xl font-medium text-gray-700">{kpis.totalProspects}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">In active scope</div>
         </div>
 
@@ -367,7 +367,7 @@ export default function Reports() {
             <span className="text-[11px] font-medium text-gray-500">Emails Sent</span>
             <Mail size={15} className="text-indigo-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800">{kpis.emailsSent}</div>
+          <div className="text-2xl font-medium text-gray-700">{kpis.emailsSent}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Pitches delivered</div>
         </div>
 
@@ -377,7 +377,7 @@ export default function Reports() {
             <span className="text-[11px] font-medium text-gray-500">Reply Rate</span>
             <TrendingUp size={15} className="text-violet-600" />
           </div>
-          <div className="text-2xl font-semibold text-violet-700">{kpis.replyRate}%</div>
+          <div className="text-2xl font-medium text-violet-700">{kpis.replyRate}%</div>
           <div className="text-[11px] text-gray-500 mt-0.5">
             <span className="font-medium text-gray-700">{kpis.replies}</span> positive replies
           </div>
@@ -389,7 +389,7 @@ export default function Reports() {
             <span className="text-[11px] font-medium text-gray-500">Links Won</span>
             <Award size={15} className="text-emerald-600" />
           </div>
-          <div className="text-2xl font-semibold text-emerald-700">{kpis.linksWon}</div>
+          <div className="text-2xl font-medium text-emerald-700">{kpis.linksWon}</div>
           <div className="text-[11px] text-emerald-600 font-medium mt-0.5">
             {kpis.winRate}% of replies won
           </div>
@@ -401,7 +401,7 @@ export default function Reports() {
             <span className="text-[11px] font-medium text-gray-500">Cost / Link</span>
             <DollarSign size={15} className="text-amber-600" />
           </div>
-          <div className="text-2xl font-semibold text-gray-800">
+          <div className="text-2xl font-medium text-gray-700">
             ${kpis.costPerLink.toFixed(0)}
           </div>
           <div className="text-[11px] text-gray-400 mt-0.5">
@@ -415,7 +415,7 @@ export default function Reports() {
             <span className="text-[11px] font-medium text-gray-500">Average DR</span>
             <ShieldCheck size={15} className="text-purple-600" />
           </div>
-          <div className="text-2xl font-semibold text-purple-700">
+          <div className="text-2xl font-medium text-purple-700">
             {kpis.avgDr > 0 ? kpis.avgDr : '—'}
           </div>
           <div className="text-[11px] text-gray-400 mt-0.5">Authority score</div>

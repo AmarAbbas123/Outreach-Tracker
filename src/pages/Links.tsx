@@ -75,7 +75,7 @@ export default function Links() {
           { label: 'Total Cost', value: `$${totalCost.toLocaleString()}` },
         ].map(({ label, value }) => (
           <div key={label} className="bg-white border border-gray-200/80 rounded-xl p-4 text-center shadow-xs">
-            <p className="text-2xl font-semibold text-gray-800 tracking-tight">{value}</p>
+            <p className="text-2xl font-medium text-gray-700 tracking-tight">{value}</p>
             <p className="text-xs text-gray-400 mt-0.5">{label}</p>
           </div>
         ))}

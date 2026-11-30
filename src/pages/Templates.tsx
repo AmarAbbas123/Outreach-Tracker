@@ -213,7 +213,7 @@ export default function Templates() {
           <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
             Total Templates
           </div>
-          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totalTemplates}</div>
+          <div className="text-2xl font-medium text-gray-700 tracking-tight">{totalTemplates}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Reusable across campaigns</div>
         </div>
 
@@ -221,7 +221,7 @@ export default function Templates() {
           <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
             Times Dispatched
           </div>
-          <div className="text-2xl font-semibold text-indigo-600 tracking-tight">{totalUsed}</div>
+          <div className="text-2xl font-medium text-indigo-600 tracking-tight">{totalUsed}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Emails sent using templates</div>
         </div>
 
@@ -229,7 +229,7 @@ export default function Templates() {
           <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
             Replies Logged
           </div>
-          <div className="text-2xl font-semibold text-emerald-600 tracking-tight">{totalReplied}</div>
+          <div className="text-2xl font-medium text-emerald-600 tracking-tight">{totalReplied}</div>
           <div className="text-[11px] text-emerald-700 font-medium mt-0.5">Engaged prospect replies</div>
         </div>
 
@@ -237,7 +237,7 @@ export default function Templates() {
           <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
             Average Reply Rate
           </div>
-          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{averageReplyRate}%</div>
+          <div className="text-2xl font-medium text-gray-700 tracking-tight">{averageReplyRate}%</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Overall conversion rate</div>
         </div>
       </div>
