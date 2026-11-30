@@ -212,7 +212,9 @@ export default function Campaigns() {
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Total Campaigns</span>
-            <Target size={15} className="text-indigo-600" />
+            <div className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100/70 flex items-center justify-center text-indigo-600 shrink-0">
+              <Target size={14} />
+            </div>
           </div>
           <div className="text-2xl font-medium text-gray-700 tracking-tight">{totalCampaigns}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">{activeCount} currently active</div>
@@ -221,7 +223,9 @@ export default function Campaigns() {
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Links Progress</span>
-            <Award size={15} className="text-emerald-600" />
+            <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100/70 flex items-center justify-center text-emerald-600 shrink-0">
+              <Award size={14} />
+            </div>
           </div>
           <div className="text-2xl font-medium text-gray-700 tracking-tight">
             {totalWon} <span className="text-sm font-normal text-gray-400">/ {totalGoal}</span>
@@ -237,7 +241,9 @@ export default function Campaigns() {
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Budget Spend</span>
-            <DollarSign size={15} className="text-purple-600" />
+            <div className="w-7 h-7 rounded-lg bg-purple-50 border border-purple-100/70 flex items-center justify-center text-purple-600 shrink-0">
+              <DollarSign size={14} />
+            </div>
           </div>
           <div className="text-2xl font-medium text-gray-700 tracking-tight">
             ${totalSpend.toLocaleString()} <span className="text-sm font-normal text-gray-400">/ ${totalBudget.toLocaleString()}</span>
@@ -253,7 +259,9 @@ export default function Campaigns() {
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Prospects in Play</span>
-            <Users size={15} className="text-blue-600" />
+            <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100/70 flex items-center justify-center text-blue-600 shrink-0">
+              <Users size={14} />
+            </div>
           </div>
           <div className="text-2xl font-medium text-gray-700 tracking-tight">
             {campaigns.reduce((acc, c) => acc + (c.prospectsCount || 0), 0)}
@@ -449,25 +457,25 @@ export default function Campaigns() {
                   <button
                     onClick={() => updateMutation.mutate({ id: camp._id, updates: { status: 'active' } })}
                     title="Re-open Campaign"
-                    className="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                    className="p-2 text-gray-500 hover:text-emerald-700 bg-white hover:bg-emerald-50 border border-gray-200/80 hover:border-emerald-200 rounded-lg transition-all shadow-2xs"
                   >
-                    <RotateCcw size={15} />
+                    <RotateCcw size={14} />
                   </button>
                 ) : camp.status === 'active' ? (
                   <button
                     onClick={() => updateMutation.mutate({ id: camp._id, updates: { status: 'paused' } })}
                     title="Pause Campaign"
-                    className="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                    className="p-2 text-gray-500 hover:text-amber-700 bg-white hover:bg-amber-50 border border-gray-200/80 hover:border-amber-200 rounded-lg transition-all shadow-2xs"
                   >
-                    <Pause size={15} />
+                    <Pause size={14} />
                   </button>
                 ) : (
                   <button
                     onClick={() => updateMutation.mutate({ id: camp._id, updates: { status: 'active' } })}
                     title="Activate Campaign"
-                    className="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                    className="p-2 text-gray-500 hover:text-emerald-700 bg-white hover:bg-emerald-50 border border-gray-200/80 hover:border-emerald-200 rounded-lg transition-all shadow-2xs"
                   >
-                    <Play size={15} />
+                    <Play size={14} />
                   </button>
                 )}
 
@@ -475,27 +483,27 @@ export default function Campaigns() {
                 <button
                   onClick={() => setCampaignToEdit(camp)}
                   title="Edit Campaign"
-                  className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                  className="p-2 text-gray-500 hover:text-indigo-700 bg-white hover:bg-indigo-50 border border-gray-200/80 hover:border-indigo-200 rounded-lg transition-all shadow-2xs"
                 >
-                  <Edit2 size={15} />
+                  <Edit2 size={14} />
                 </button>
 
                 {/* Delete Button */}
                 <button
                   onClick={() => setCampaignToDelete(camp)}
                   title="Delete Campaign"
-                  className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                  className="p-2 text-gray-500 hover:text-rose-700 bg-white hover:bg-rose-50 border border-gray-200/80 hover:border-rose-200 rounded-lg transition-all shadow-2xs"
                 >
-                  <Trash2 size={15} />
+                  <Trash2 size={14} />
                 </button>
 
                 {/* View Details */}
                 <Link
                   to={`/app/campaigns/${camp._id}`}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors ml-1"
+                  className="p-2 rounded-lg text-gray-500 hover:text-indigo-700 bg-white hover:bg-indigo-50 border border-gray-200/80 hover:border-indigo-200 transition-all shadow-2xs ml-0.5"
                   title="View Campaign Details"
                 >
-                  <ChevronRight size={17} />
+                  <ChevronRight size={15} />
                 </Link>
               </div>
             </div>

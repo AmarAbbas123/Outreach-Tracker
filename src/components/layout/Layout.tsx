@@ -37,7 +37,7 @@ export default function Layout() {
       {/* Main Content Area */}
       <div className="flex flex-col flex-1 overflow-hidden min-w-0">
         <Topbar onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)} />
-        <main className="flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-6 overflow-x-hidden">
+        <main className="flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-6 min-w-0">
           <Outlet />
         </main>
       </div>

@@ -139,7 +139,9 @@ export default function Clients() {
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Total Clients</span>
-            <Building size={15} className="text-indigo-600" />
+            <div className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100/70 flex items-center justify-center text-indigo-600 shrink-0">
+              <Building size={14} />
+            </div>
           </div>
           <div className="text-2xl font-medium text-gray-700 tracking-tight">{totalClients}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">{showArchived ? 'Including archived' : 'Active clients'}</div>
@@ -148,7 +150,9 @@ export default function Clients() {
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Campaigns</span>
-            <Target size={15} className="text-indigo-600" />
+            <div className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100/70 flex items-center justify-center text-indigo-600 shrink-0">
+              <Target size={14} />
+            </div>
           </div>
           <div className="text-2xl font-medium text-gray-700 tracking-tight">{totalCampaigns}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Across displayed clients</div>
@@ -157,7 +161,9 @@ export default function Clients() {
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Prospects</span>
-            <Users size={15} className="text-purple-600" />
+            <div className="w-7 h-7 rounded-lg bg-purple-50 border border-purple-100/70 flex items-center justify-center text-purple-600 shrink-0">
+              <Users size={14} />
+            </div>
           </div>
           <div className="text-2xl font-medium text-gray-700 tracking-tight">{totalProspects}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Contacted & queued</div>
@@ -166,7 +172,9 @@ export default function Clients() {
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
             <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Won Links</span>
-            <Award size={15} className="text-emerald-600" />
+            <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100/70 flex items-center justify-center text-emerald-600 shrink-0">
+              <Award size={14} />
+            </div>
           </div>
           <div className="text-2xl font-medium text-emerald-600 tracking-tight">{totalWon}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Verified live backlinks</div>

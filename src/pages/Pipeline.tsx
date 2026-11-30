@@ -21,9 +21,16 @@ import {
   Sparkles,
   ArrowRight,
   Filter,
+  Users,
+  MessageSquare,
+  CheckCircle2,
+  XCircle,
+  Globe,
+  type LucideIcon,
 } from 'lucide-react'
 import api from '../api/client'
 import { useClient } from '../context/ClientContext'
+import DomainFavicon from '../components/ui/DomainFavicon'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -74,19 +81,21 @@ interface Stage {
   color: string
   border: string
   dot: string
+  icon: LucideIcon
+  iconColor: string
   badgeBg: string
 }
 
 const STAGES: Stage[] = [
-  { key: 'new', label: 'New', color: 'bg-slate-100/70', border: 'border-slate-200/80', dot: 'bg-slate-400', badgeBg: 'bg-white text-slate-700 border border-slate-200/80 shadow-2xs' },
-  { key: 'contact_found', label: 'Contact Found', color: 'bg-slate-100/70', border: 'border-slate-200/80', dot: 'bg-sky-500', badgeBg: 'bg-white text-slate-700 border border-slate-200/80 shadow-2xs' },
-  { key: 'email_sent', label: 'Email Sent', color: 'bg-slate-100/70', border: 'border-slate-200/80', dot: 'bg-indigo-500', badgeBg: 'bg-white text-slate-700 border border-slate-200/80 shadow-2xs' },
-  { key: 'followup_sent', label: 'Follow-up Sent', color: 'bg-slate-100/70', border: 'border-slate-200/80', dot: 'bg-violet-500', badgeBg: 'bg-white text-slate-700 border border-slate-200/80 shadow-2xs' },
-  { key: 'replied', label: 'Replied', color: 'bg-slate-100/70', border: 'border-slate-200/80', dot: 'bg-amber-500', badgeBg: 'bg-white text-slate-700 border border-slate-200/80 shadow-2xs' },
-  { key: 'negotiating', label: 'Negotiating', color: 'bg-slate-100/70', border: 'border-slate-200/80', dot: 'bg-orange-500', badgeBg: 'bg-white text-slate-700 border border-slate-200/80 shadow-2xs' },
-  { key: 'agreed', label: 'Agreed', color: 'bg-slate-100/70', border: 'border-slate-200/80', dot: 'bg-teal-500', badgeBg: 'bg-white text-slate-700 border border-slate-200/80 shadow-2xs' },
-  { key: 'link_live', label: 'Link Live', color: 'bg-slate-100/70', border: 'border-slate-200/80', dot: 'bg-emerald-500', badgeBg: 'bg-white text-slate-700 border border-slate-200/80 shadow-2xs' },
-  { key: 'lost', label: 'Lost / Closed', color: 'bg-slate-100/70', border: 'border-slate-200/80', dot: 'bg-rose-400', badgeBg: 'bg-white text-slate-700 border border-slate-200/80 shadow-2xs' },
+  { key: 'new', label: 'New', color: 'bg-slate-50/70', border: 'border-slate-200/80', dot: 'bg-slate-400', icon: Sparkles, iconColor: 'text-slate-500', badgeBg: 'bg-white text-slate-700 border border-slate-200/80 shadow-2xs' },
+  { key: 'contact_found', label: 'Contact Found', color: 'bg-sky-50/30', border: 'border-sky-200/60', dot: 'bg-sky-500', icon: Users, iconColor: 'text-sky-600', badgeBg: 'bg-white text-sky-800 border border-sky-200/70 shadow-2xs' },
+  { key: 'email_sent', label: 'Email Sent', color: 'bg-indigo-50/30', border: 'border-indigo-200/60', dot: 'bg-indigo-500', icon: Mail, iconColor: 'text-indigo-600', badgeBg: 'bg-white text-indigo-800 border border-indigo-200/70 shadow-2xs' },
+  { key: 'followup_sent', label: 'Follow-up Sent', color: 'bg-violet-50/30', border: 'border-violet-200/60', dot: 'bg-violet-500', icon: Clock, iconColor: 'text-violet-600', badgeBg: 'bg-white text-violet-800 border border-violet-200/70 shadow-2xs' },
+  { key: 'replied', label: 'Replied', color: 'bg-amber-50/30', border: 'border-amber-200/60', dot: 'bg-amber-500', icon: MessageSquare, iconColor: 'text-amber-600', badgeBg: 'bg-white text-amber-800 border border-amber-200/70 shadow-2xs' },
+  { key: 'negotiating', label: 'Negotiating', color: 'bg-orange-50/30', border: 'border-orange-200/60', dot: 'bg-orange-500', icon: Briefcase, iconColor: 'text-orange-600', badgeBg: 'bg-white text-orange-800 border border-orange-200/70 shadow-2xs' },
+  { key: 'agreed', label: 'Agreed', color: 'bg-teal-50/30', border: 'border-teal-200/60', dot: 'bg-teal-500', icon: CheckCircle2, iconColor: 'text-teal-600', badgeBg: 'bg-white text-teal-800 border border-teal-200/70 shadow-2xs' },
+  { key: 'link_live', label: 'Link Live', color: 'bg-emerald-50/40', border: 'border-emerald-200/70', dot: 'bg-emerald-500', icon: Award, iconColor: 'text-emerald-600', badgeBg: 'bg-white text-emerald-800 border border-emerald-200/80 shadow-2xs' },
+  { key: 'lost', label: 'Lost / Closed', color: 'bg-rose-50/30', border: 'border-rose-200/50', dot: 'bg-rose-400', icon: XCircle, iconColor: 'text-rose-500', badgeBg: 'bg-white text-rose-800 border border-rose-200/60 shadow-2xs' },
 ]
 
 export default function Pipeline() {
@@ -235,7 +244,7 @@ export default function Pipeline() {
   }
 
   return (
-    <div className="space-y-4 h-full flex flex-col max-w-[100vw] overflow-hidden">
+    <div className="space-y-4 h-full flex flex-col w-full min-w-0 overflow-hidden">
       {/* Top Header & Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
         <div>
@@ -246,7 +255,7 @@ export default function Pipeline() {
             </span>
           </h2>
           <p className="text-xs text-gray-500 mt-0.5">
-            Drag prospects through 8 pipeline stages from discovery to live backlink.
+            Drag prospects through 9 pipeline stages from discovery to live backlink.
           </p>
         </div>
 
@@ -283,16 +292,18 @@ export default function Pipeline() {
           <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg border border-gray-200">
             <button
               onClick={() => setView('kanban')}
-              className={`p-1.5 rounded-md transition-all ${view === 'kanban' ? 'bg-white shadow-xs text-indigo-600 font-bold' : 'text-gray-500 hover:text-gray-900'
-                }`}
+              className={`p-1.5 rounded-md transition-all ${
+                view === 'kanban' ? 'bg-white shadow-xs text-indigo-600 font-medium' : 'text-gray-500 hover:text-gray-900'
+              }`}
               title="Kanban Board View"
             >
               <KanbanSquare size={15} />
             </button>
             <button
               onClick={() => setView('table')}
-              className={`p-1.5 rounded-md transition-all ${view === 'table' ? 'bg-white shadow-xs text-indigo-600 font-bold' : 'text-gray-500 hover:text-gray-900'
-                }`}
+              className={`p-1.5 rounded-md transition-all ${
+                view === 'table' ? 'bg-white shadow-xs text-indigo-600 font-medium' : 'text-gray-500 hover:text-gray-900'
+              }`}
               title="Table List View"
             >
               <List size={15} />
@@ -302,7 +313,7 @@ export default function Pipeline() {
           {/* Add Prospect Button */}
           <button
             onClick={() => setShowAddProspectModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 shadow-xs transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 shadow-xs transition-colors shrink-0"
           >
             <Plus size={14} /> Add Prospect
           </button>
@@ -354,15 +365,17 @@ export default function Pipeline() {
                     setDropOverStage(null)
                     setDraggingId(null)
                   }}
-                  className={`w-72 shrink-0 rounded-2xl border p-3 flex flex-col gap-2.5 transition-all duration-200 ${stage.color
-                    } ${stage.border} ${isDropTarget ? 'ring-2 ring-indigo-500 shadow-md bg-indigo-50/40 border-indigo-300' : ''
-                    }`}
+                  className={`w-72 shrink-0 rounded-2xl border p-3 flex flex-col gap-2.5 transition-all duration-200 ${
+                    stage.color
+                  } ${stage.border} ${isDropTarget ? 'ring-2 ring-indigo-500 shadow-md bg-indigo-50/40 border-indigo-300' : ''}`}
                 >
                   {/* Column Header */}
                   <div className="flex items-center justify-between px-1 py-1 shrink-0">
                     <div className="flex items-center gap-2">
-                      <span className={`w-2.5 h-2.5 rounded-full ${stage.dot}`} />
-                      <span className="text-xs font-medium text-gray-700 tracking-tight">{stage.label}</span>
+                      <div className="w-5 h-5 rounded-md flex items-center justify-center bg-white shadow-2xs border border-slate-200/80 shrink-0">
+                        <stage.icon size={12} className={stage.iconColor} />
+                      </div>
+                      <span className="text-xs font-medium text-gray-800 tracking-tight">{stage.label}</span>
                     </div>
                     <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full shadow-2xs ${stage.badgeBg}`}>
                       {stageProspects.length}
@@ -386,21 +399,15 @@ export default function Pipeline() {
                             setDraggingId(null)
                             setDropOverStage(null)
                           }}
-                          className={`bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] hover:border-slate-300 transition-all duration-150 cursor-grab active:cursor-grabbing group relative ${isDragging ? 'opacity-40 scale-95 border-dashed border-indigo-400' : ''
-                            }`}
+                          className={`bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] hover:border-slate-300 transition-all duration-150 cursor-grab active:cursor-grabbing group relative ${
+                            isDragging ? 'opacity-40 scale-95 border-dashed border-indigo-400' : ''
+                          }`}
                         >
                           {/* Domain & Favicon & DR */}
                           <div className="flex items-start justify-between gap-2 mb-2">
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
-                                <img
-                                  src={`https://www.google.com/s2/favicons?domain=${p.domain}&sz=32`}
-                                  alt=""
-                                  className="w-4 h-4 rounded-xs shrink-0 bg-slate-100"
-                                  onError={(e) => {
-                                    ; (e.target as HTMLElement).style.display = 'none'
-                                  }}
-                                />
+                                <DomainFavicon domain={p.domain} size="md" />
                                 <span className="font-medium text-xs text-gray-800 group-hover:text-indigo-600 transition-colors truncate">
                                   {p.domain}
                                 </span>
@@ -417,7 +424,7 @@ export default function Pipeline() {
                               </div>
 
                               {p.campaign?.name && (
-                                <p className="text-[10px] text-slate-500 font-normal truncate flex items-center gap-1 mt-1 pl-6">
+                                <p className="text-[10px] text-slate-500 font-normal truncate flex items-center gap-1 mt-1 ml-7">
                                   <span className="text-slate-400">•</span>
                                   <span>{p.campaign.name}</span>
                                 </p>
@@ -509,7 +516,7 @@ export default function Pipeline() {
         <div className="flex-1 bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden flex flex-col">
           <div className="overflow-x-auto flex-1">
             <table className="w-full text-xs text-left">
-              <thead className="bg-gray-50 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
+              <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="py-3 px-4">Domain</th>
                   <th className="py-3 px-4">Contact</th>
@@ -524,7 +531,8 @@ export default function Pipeline() {
                 {filteredProspects.map((p) => (
                   <tr key={p._id} className="hover:bg-gray-50/80 transition-colors">
                     <td className="py-3 px-4 font-medium text-gray-800">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
+                        <DomainFavicon domain={p.domain} size="sm" />
                         <span className="truncate max-w-[180px]">{p.domain}</span>
                         <a
                           href={`https://${p.domain}`}

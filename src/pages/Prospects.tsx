@@ -25,6 +25,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '../api/client'
 import DataCleaningWorkspace from '../components/cleaning/DataCleaningWorkspace'
 import WebScraperWorkspace from '../components/scraper/WebScraperWorkspace'
+import DomainFavicon from '../components/ui/DomainFavicon'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -713,6 +714,7 @@ export default function Prospects() {
                     {/* Domain */}
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
+                        <DomainFavicon domain={p.domain} size="sm" />
                         <span className="font-medium text-gray-900">{p.domain}</span>
                         <a
                           href={`https://${p.domain}`}

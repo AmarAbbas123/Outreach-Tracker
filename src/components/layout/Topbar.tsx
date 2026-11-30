@@ -90,7 +90,7 @@ export default function Topbar({ onToggleMobileMenu }: TopbarProps) {
         </button>
 
         {/* Current Module Title */}
-        <div className="hidden xs:flex flex-col min-w-0">
+        <div className="flex flex-col min-w-0">
           <h1 className="text-sm sm:text-base font-semibold text-gray-800 tracking-tight shrink-0 truncate">
             {title}
           </h1>
@@ -156,8 +156,8 @@ export default function Topbar({ onToggleMobileMenu }: TopbarProps) {
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 rounded-md bg-slate-200 flex items-center justify-center text-[10px] text-slate-600 font-bold">
-                      *
+                    <div className="w-5 h-5 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">
+                      <Globe size={11} />
                     </div>
                     <span>All Clients (Global Scope)</span>
                   </div>
