@@ -105,14 +105,14 @@ export default function Clients() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900 tracking-tight">Clients</h2>
+          <h2 className="text-xl font-semibold text-gray-800 tracking-tight">Clients</h2>
           <p className="text-xs text-gray-500 mt-0.5">
             Group your outreach campaigns and prospect databases by customer or target site.
           </p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-sm shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-all shadow-sm shrink-0"
         >
           <Plus size={15} /> Add Client
         </button>
@@ -124,7 +124,7 @@ export default function Clients() {
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold">Cannot delete client</p>
+              <p className="font-semibold">Cannot delete client</p>
               <p className="text-rose-700 mt-0.5">{deleteError}</p>
             </div>
           </div>
@@ -138,37 +138,37 @@ export default function Clients() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Total Clients</span>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Total Clients</span>
             <Building size={15} className="text-indigo-600" />
           </div>
-          <div className="text-2xl font-extrabold text-gray-900">{totalClients}</div>
+          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totalClients}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">{showArchived ? 'Including archived' : 'Active clients'}</div>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Campaigns</span>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Campaigns</span>
             <Target size={15} className="text-indigo-600" />
           </div>
-          <div className="text-2xl font-extrabold text-gray-900">{totalCampaigns}</div>
+          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totalCampaigns}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Across displayed clients</div>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Prospects</span>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Prospects</span>
             <Users size={15} className="text-purple-600" />
           </div>
-          <div className="text-2xl font-extrabold text-gray-900">{totalProspects}</div>
+          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totalProspects}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Contacted & queued</div>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Won Links</span>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Won Links</span>
             <Award size={15} className="text-emerald-600" />
           </div>
-          <div className="text-2xl font-extrabold text-emerald-600">{totalWon}</div>
+          <div className="text-2xl font-semibold text-emerald-600 tracking-tight">{totalWon}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Verified live backlinks</div>
         </div>
       </div>
@@ -247,7 +247,7 @@ export default function Clients() {
               <div className="flex items-center gap-3.5 min-w-0 flex-1">
                 <Link
                   to={`/app/clients/${client._id}`}
-                  className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 group-hover:scale-105 transition-transform"
+                  className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center font-semibold text-sm shadow-xs shrink-0 group-hover:scale-105 transition-transform"
                 >
                   {client.name.charAt(0).toUpperCase()}
                 </Link>
@@ -256,17 +256,17 @@ export default function Clients() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <Link
                       to={`/app/clients/${client._id}`}
-                      className="text-sm font-bold text-gray-900 hover:text-indigo-600 transition-colors truncate"
+                      className="text-sm font-semibold text-gray-800 hover:text-indigo-600 transition-colors truncate"
                     >
                       {client.name}
                     </Link>
                     {client.isArchived && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-600 border border-gray-200">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-100 text-gray-600 border border-gray-200">
                         Archived
                       </span>
                     )}
                     {client.niche && (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-100">
                         {client.niche}
                       </span>
                     )}
@@ -295,19 +295,19 @@ export default function Clients() {
               <div className="flex items-center gap-6 text-xs text-gray-500 shrink-0">
                 <div className="flex items-center gap-1.5">
                   <Target size={14} className="text-indigo-600" />
-                  <span className="font-semibold text-gray-800">{client.campaignCount || 0}</span>
+                  <span className="font-medium text-gray-700">{client.campaignCount || 0}</span>
                   <span className="text-gray-400">campaigns</span>
                 </div>
 
                 <div className="flex items-center gap-1.5">
                   <Users size={14} className="text-purple-600" />
-                  <span className="font-semibold text-gray-800">{client.prospectsTotal || 0}</span>
+                  <span className="font-medium text-gray-700">{client.prospectsTotal || 0}</span>
                   <span className="text-gray-400">prospects</span>
                 </div>
 
                 <div className="flex items-center gap-1.5">
                   <Award size={14} className="text-emerald-600" />
-                  <span className="font-semibold text-emerald-700">{client.linksWon || 0}</span>
+                  <span className="font-medium text-emerald-700">{client.linksWon || 0}</span>
                   <span className="text-gray-400">won</span>
                 </div>
               </div>

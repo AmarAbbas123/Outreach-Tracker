@@ -178,14 +178,14 @@ export default function Campaigns() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900 tracking-tight">Campaigns</h2>
+          <h2 className="text-xl font-semibold text-gray-800 tracking-tight">Campaigns</h2>
           <p className="text-xs text-gray-500 mt-0.5">
             Organize link-building efforts with target goals, budgets, and real-time progress tracking.
           </p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-sm shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-all shadow-sm shrink-0"
         >
           <Plus size={15} /> New Campaign
         </button>
@@ -197,7 +197,7 @@ export default function Campaigns() {
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold">Campaign Error</p>
+              <p className="font-semibold">Campaign Error</p>
               <p className="text-rose-700 mt-0.5">{errorMessage}</p>
             </div>
           </div>
@@ -211,20 +211,20 @@ export default function Campaigns() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Total Campaigns</span>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Total Campaigns</span>
             <Target size={15} className="text-indigo-600" />
           </div>
-          <div className="text-2xl font-extrabold text-gray-900">{totalCampaigns}</div>
+          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totalCampaigns}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">{activeCount} currently active</div>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Links Progress</span>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Links Progress</span>
             <Award size={15} className="text-emerald-600" />
           </div>
-          <div className="text-2xl font-extrabold text-gray-900">
-            {totalWon} <span className="text-sm font-medium text-gray-400">/ {totalGoal}</span>
+          <div className="text-2xl font-semibold text-gray-800 tracking-tight">
+            {totalWon} <span className="text-sm font-normal text-gray-400">/ {totalGoal}</span>
           </div>
           <div className="w-full bg-gray-100 rounded-full h-1.5 mt-2 overflow-hidden">
             <div
@@ -236,11 +236,11 @@ export default function Campaigns() {
 
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Budget Spend</span>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Budget Spend</span>
             <DollarSign size={15} className="text-purple-600" />
           </div>
-          <div className="text-2xl font-extrabold text-gray-900">
-            ${totalSpend.toLocaleString()} <span className="text-sm font-medium text-gray-400">/ ${totalBudget.toLocaleString()}</span>
+          <div className="text-2xl font-semibold text-gray-800 tracking-tight">
+            ${totalSpend.toLocaleString()} <span className="text-sm font-normal text-gray-400">/ ${totalBudget.toLocaleString()}</span>
           </div>
           <div className="w-full bg-gray-100 rounded-full h-1.5 mt-2 overflow-hidden">
             <div
@@ -252,10 +252,10 @@ export default function Campaigns() {
 
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Prospects in Play</span>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">Prospects in Play</span>
             <Users size={15} className="text-blue-600" />
           </div>
-          <div className="text-2xl font-extrabold text-gray-900">
+          <div className="text-2xl font-semibold text-gray-800 tracking-tight">
             {campaigns.reduce((acc, c) => acc + (c.prospectsCount || 0), 0)}
           </div>
           <div className="text-[11px] text-gray-400 mt-0.5">Across active pipelines</div>
@@ -351,16 +351,16 @@ export default function Campaigns() {
                 <div className="flex items-center gap-2.5 flex-wrap mb-1.5">
                   <Link
                     to={`/app/campaigns/${camp._id}`}
-                    className="text-sm font-bold text-gray-900 hover:text-indigo-600 transition-colors truncate"
+                    className="text-sm font-semibold text-gray-800 hover:text-indigo-600 transition-colors truncate"
                   >
                     {camp.name}
                   </Link>
 
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${statusColors[camp.status]}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border uppercase tracking-wider ${statusColors[camp.status]}`}>
                     {camp.status}
                   </span>
 
-                  <span className="text-[11px] px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 font-semibold">
+                  <span className="text-[11px] px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 font-medium">
                     {typeLabels[camp.type] || camp.type}
                   </span>
                 </div>
@@ -369,7 +369,7 @@ export default function Campaigns() {
                   {camp.client ? (
                     <Link
                       to={`/app/clients/${camp.client._id}`}
-                      className="inline-flex items-center gap-1 text-indigo-600 font-semibold hover:underline"
+                      className="inline-flex items-center gap-1 text-indigo-600 font-medium hover:underline"
                     >
                       <Briefcase size={12} />
                       <span>{camp.client.name}</span>
@@ -402,9 +402,9 @@ export default function Campaigns() {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 w-full lg:w-96 shrink-0 text-xs">
                 {/* Links Won vs Goal */}
                 <div>
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-gray-500 mb-1">
+                  <div className="flex items-center justify-between text-[11px] font-medium text-gray-500 mb-1">
                     <span>Links Goal</span>
-                    <span className="text-gray-800 font-bold">
+                    <span className="text-gray-700 font-medium">
                       {camp.linksWon} / {camp.goalLinks || 0}
                     </span>
                   </div>
@@ -419,9 +419,9 @@ export default function Campaigns() {
 
                 {/* Budget vs Spend */}
                 <div>
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-gray-500 mb-1">
+                  <div className="flex items-center justify-between text-[11px] font-medium text-gray-500 mb-1">
                     <span>Budget</span>
-                    <span className="text-gray-800 font-bold">
+                    <span className="text-gray-700 font-medium">
                       ${camp.totalSpend.toLocaleString()} / ${camp.budget?.toLocaleString() || 0}
                     </span>
                   </div>
@@ -436,8 +436,8 @@ export default function Campaigns() {
 
                 {/* Prospects Count */}
                 <div className="hidden sm:block">
-                  <div className="text-[11px] font-semibold text-gray-500 mb-1">Prospects</div>
-                  <div className="text-sm font-bold text-gray-800">{camp.prospectsCount}</div>
+                  <div className="text-[11px] font-medium text-gray-500 mb-1">Prospects</div>
+                  <div className="text-sm font-medium text-gray-700">{camp.prospectsCount}</div>
                   <div className="text-[10px] text-gray-400 mt-1">In campaign</div>
                 </div>
               </div>

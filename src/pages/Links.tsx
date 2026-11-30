@@ -74,9 +74,9 @@ export default function Links() {
           { label: 'Live Links', value: liveCount },
           { label: 'Total Cost', value: `$${totalCost.toLocaleString()}` },
         ].map(({ label, value }) => (
-          <div key={label} className="bg-white border border-gray-200 rounded-xl p-4 text-center">
-            <p className="text-xl font-bold text-gray-900">{value}</p>
-            <p className="text-xs text-gray-500 mt-0.5">{label}</p>
+          <div key={label} className="bg-white border border-gray-200/80 rounded-xl p-4 text-center shadow-xs">
+            <p className="text-2xl font-semibold text-gray-800 tracking-tight">{value}</p>
+            <p className="text-xs text-gray-400 mt-0.5">{label}</p>
           </div>
         ))}
       </div>

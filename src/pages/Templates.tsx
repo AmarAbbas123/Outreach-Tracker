@@ -210,34 +210,34 @@ export default function Templates() {
       {/* Summary KPI Strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+          <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
             Total Templates
           </div>
-          <div className="text-2xl font-extrabold text-gray-900">{totalTemplates}</div>
+          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totalTemplates}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Reusable across campaigns</div>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+          <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
             Times Dispatched
           </div>
-          <div className="text-2xl font-extrabold text-indigo-600">{totalUsed}</div>
+          <div className="text-2xl font-semibold text-indigo-600 tracking-tight">{totalUsed}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Emails sent using templates</div>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+          <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
             Replies Logged
           </div>
-          <div className="text-2xl font-extrabold text-emerald-600">{totalReplied}</div>
-          <div className="text-[11px] text-emerald-700 font-semibold mt-0.5">Engaged prospect replies</div>
+          <div className="text-2xl font-semibold text-emerald-600 tracking-tight">{totalReplied}</div>
+          <div className="text-[11px] text-emerald-700 font-medium mt-0.5">Engaged prospect replies</div>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+          <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
             Average Reply Rate
           </div>
-          <div className="text-2xl font-extrabold text-gray-900">{averageReplyRate}%</div>
+          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{averageReplyRate}%</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Overall conversion rate</div>
         </div>
       </div>

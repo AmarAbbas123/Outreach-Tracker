@@ -254,7 +254,7 @@ export default function Prospects() {
       {/* Workspace Tabs Header */}
       <div className="flex items-center justify-between gap-4 flex-wrap border-b border-gray-200 pb-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Prospects</h2>
+          <h2 className="text-xl font-semibold text-gray-800 tracking-tight">Prospects</h2>
           <p className="text-xs text-gray-500 mt-0.5">
             Three unified workspaces: discover with web scraping, clean spreadsheets with AI, and manage verified outreach.
           </p>
@@ -1237,15 +1237,15 @@ function ImportCSVModal({
 
             <div className="grid grid-cols-3 gap-3 text-center">
               <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl">
-                <p className="text-xl font-bold text-indigo-600">{summary.imported}</p>
+                <p className="text-xl font-semibold text-indigo-600 tracking-tight">{summary.imported}</p>
                 <p className="text-xs text-gray-500 font-medium mt-0.5">Imported</p>
               </div>
               <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl">
-                <p className="text-xl font-bold text-amber-600">{summary.duplicatesSkipped}</p>
+                <p className="text-xl font-semibold text-amber-600 tracking-tight">{summary.duplicatesSkipped}</p>
                 <p className="text-xs text-gray-500 font-medium mt-0.5">Duplicates</p>
               </div>
               <div className="p-3 bg-gray-50 border border-gray-200 rounded-xl">
-                <p className="text-xl font-bold text-rose-600">{summary.blacklistedSkipped}</p>
+                <p className="text-xl font-semibold text-rose-600 tracking-tight">{summary.blacklistedSkipped}</p>
                 <p className="text-xs text-gray-500 font-medium mt-0.5">Blacklisted</p>
               </div>
             </div>

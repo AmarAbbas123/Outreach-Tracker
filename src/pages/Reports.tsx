@@ -588,8 +588,8 @@ export default function Reports() {
                 key={st.key}
                 className="p-3 rounded-xl border border-gray-100 bg-gray-50/70 hover:bg-white hover:border-indigo-100 hover:shadow-2xs transition-all"
               >
-                <div className="text-[11px] font-bold text-gray-500 truncate mb-1">{st.label}</div>
-                <div className="text-lg font-black text-gray-900">{st.count}</div>
+                <div className="text-[11px] font-medium text-gray-500 truncate mb-1">{st.label}</div>
+                <div className="text-base font-semibold text-gray-800">{st.count}</div>
               </div>
             ))}
           </div>
@@ -600,12 +600,12 @@ export default function Reports() {
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-bold text-gray-900">Link Quality Breakdown</h3>
+                <h3 className="text-sm font-semibold text-gray-800">Link Quality Breakdown</h3>
                 <p className="text-xs text-gray-400">Rel attributes & acquisition spend</p>
               </div>
               <Link
                 to="/app/links"
-                className="text-xs text-indigo-600 font-bold hover:text-indigo-800 inline-flex items-center gap-1"
+                className="text-xs text-indigo-600 font-medium hover:text-indigo-800 inline-flex items-center gap-1"
               >
                 <span>All Links</span>
                 <ArrowUpRight size={13} />
@@ -618,9 +618,9 @@ export default function Reports() {
                 linkBreakdown.byRel.map((relItem) => (
                   <div key={relItem.rel}>
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="font-semibold text-gray-700 capitalize">{relItem.rel}</span>
+                      <span className="font-medium text-gray-700 capitalize">{relItem.rel}</span>
                       <span className="text-gray-500">
-                        <strong>{relItem.count}</strong> links ({relItem.pct}%)
+                        <strong className="font-semibold text-gray-700">{relItem.count}</strong> links ({relItem.pct}%)
                       </span>
                     </div>
                     <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
@@ -641,14 +641,14 @@ export default function Reports() {
             {/* Paid vs Free stats */}
             <div className="grid grid-cols-2 gap-3 pt-3 border-t border-gray-100 text-xs">
               <div className="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
-                <span className="text-[10px] font-bold uppercase text-emerald-800">Organic (Free)</span>
-                <p className="text-base font-extrabold text-emerald-950 mt-0.5">
+                <span className="text-[10px] font-medium uppercase text-emerald-800">Organic (Free)</span>
+                <p className="text-base font-semibold text-emerald-900 mt-0.5">
                   {linkBreakdown.freeCount} links
                 </p>
               </div>
               <div className="p-2.5 rounded-xl bg-purple-50/70 border border-purple-100">
-                <span className="text-[10px] font-bold uppercase text-purple-800">Paid Sponsorships</span>
-                <p className="text-base font-extrabold text-purple-950 mt-0.5">
+                <span className="text-[10px] font-medium uppercase text-purple-800">Paid Sponsorships</span>
+                <p className="text-base font-semibold text-purple-900 mt-0.5">
                   {linkBreakdown.paidCount} links
                 </p>
               </div>

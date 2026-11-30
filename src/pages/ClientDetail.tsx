@@ -230,19 +230,19 @@ export default function ClientDetail() {
       {/* Client Overview Card */}
       <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-start gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center font-bold text-xl shadow-sm shrink-0">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center font-semibold text-xl shadow-sm shrink-0">
             {client.name.charAt(0).toUpperCase()}
           </div>
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">{client.name}</h2>
+              <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">{client.name}</h2>
               {client.isArchived && (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 border border-gray-200">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600 border border-gray-200">
                   Archived
                 </span>
               )}
               {client.niche && (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
                   {client.niche}
                 </span>
               )}
@@ -271,7 +271,7 @@ export default function ClientDetail() {
 
         <Link
           to={`/app/campaigns`}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 shadow-sm transition-all shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-700 shadow-sm transition-all shrink-0"
         >
           <Plus size={14} /> New Campaign for Client
         </Link>
@@ -281,37 +281,37 @@ export default function ClientDetail() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Campaigns</span>
+            <span className="text-xs font-medium uppercase tracking-wider text-gray-400">Campaigns</span>
             <Target size={16} className="text-indigo-600" />
           </div>
-          <div className="text-2xl font-extrabold text-gray-900">{totals.campaignsCount}</div>
+          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totals.campaignsCount}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Active & archived</div>
         </div>
 
         <div className="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Prospects</span>
+            <span className="text-xs font-medium uppercase tracking-wider text-gray-400">Prospects</span>
             <Users size={16} className="text-purple-600" />
           </div>
-          <div className="text-2xl font-extrabold text-gray-900">{totals.prospectsTotal}</div>
+          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{totals.prospectsTotal}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Total across campaigns</div>
         </div>
 
         <div className="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Won Links</span>
+            <span className="text-xs font-medium uppercase tracking-wider text-gray-400">Won Links</span>
             <Award size={16} className="text-emerald-600" />
           </div>
-          <div className="text-2xl font-extrabold text-emerald-600">{totals.linksWon}</div>
+          <div className="text-2xl font-semibold text-emerald-600 tracking-tight">{totals.linksWon}</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Verified live backlinks</div>
         </div>
 
         <div className="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Link Win Rate</span>
+            <span className="text-xs font-medium uppercase tracking-wider text-gray-400">Link Win Rate</span>
             <Percent size={16} className="text-blue-600" />
           </div>
-          <div className="text-2xl font-extrabold text-gray-900">{winRate}%</div>
+          <div className="text-2xl font-semibold text-gray-800 tracking-tight">{winRate}%</div>
           <div className="text-[11px] text-gray-400 mt-0.5">Won per prospect</div>
         </div>
       </div>

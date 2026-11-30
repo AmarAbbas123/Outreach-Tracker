@@ -359,17 +359,17 @@ export default function CampaignDetail() {
       {/* Campaign Header Overview Card */}
       <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-start gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center font-bold text-xl shadow-sm shrink-0">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center font-semibold text-xl shadow-sm shrink-0">
             <Target size={26} />
           </div>
 
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">{campaign.name}</h2>
-              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border uppercase tracking-wider ${statusColors[campaign.status]}`}>
+              <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">{campaign.name}</h2>
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border uppercase tracking-wider ${statusColors[campaign.status]}`}>
                 {campaign.status}
               </span>
-              <span className="text-xs px-2.5 py-0.5 rounded-md bg-gray-100 text-gray-700 font-semibold">
+              <span className="text-xs px-2.5 py-0.5 rounded-md bg-gray-100 text-gray-700 font-medium">
                 {typeLabels[campaign.type] || campaign.type}
               </span>
             </div>
@@ -513,41 +513,41 @@ export default function CampaignDetail() {
           {/* 4-Stat Overview Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
                 Prospects
               </div>
-              <div className="text-2xl font-extrabold text-gray-900">{stats.prospectsCount}</div>
+              <div className="text-2xl font-semibold text-gray-800 tracking-tight">{stats.prospectsCount}</div>
               <div className="text-[11px] text-gray-400 mt-0.5">Identified targets</div>
             </div>
 
             <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
                 Emails Sent
               </div>
-              <div className="text-2xl font-extrabold text-indigo-600">{stats.emailsSent}</div>
+              <div className="text-2xl font-semibold text-indigo-600 tracking-tight">{stats.emailsSent}</div>
               <div className="text-[11px] text-gray-400 mt-0.5">Pitched prospects</div>
             </div>
 
             <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
                 Replies Received
               </div>
-              <div className="text-2xl font-extrabold text-emerald-600">{stats.replies}</div>
-              <div className="text-[11px] text-emerald-700 font-semibold mt-0.5">{stats.replyRate}% reply rate</div>
+              <div className="text-2xl font-semibold text-emerald-600 tracking-tight">{stats.replies}</div>
+              <div className="text-[11px] text-emerald-700 font-medium mt-0.5">{stats.replyRate}% reply rate</div>
             </div>
 
             <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-xs">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-1">
                 Links Won
               </div>
-              <div className="text-2xl font-extrabold text-gray-900">{stats.linksWon}</div>
+              <div className="text-2xl font-semibold text-gray-800 tracking-tight">{stats.linksWon}</div>
               <div className="text-[11px] text-gray-400 mt-0.5">Average ${stats.costPerLink}/link</div>
             </div>
           </div>
 
           {/* Pipeline Stage Breakdown Strip */}
           <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
               Pipeline Status Breakdown
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2 text-center text-xs">
@@ -558,11 +558,11 @@ export default function CampaignDetail() {
                 { label: 'Follow-up Sent', count: stats.statusBreakdown?.followup_sent || 0, color: 'bg-indigo-50 text-indigo-800' },
                 { label: 'Replied', count: stats.statusBreakdown?.replied || 0, color: 'bg-amber-50 text-amber-700' },
                 { label: 'Negotiating', count: stats.statusBreakdown?.negotiating || 0, color: 'bg-purple-50 text-purple-700' },
-                { label: 'Link Live', count: stats.statusBreakdown?.link_live || 0, color: 'bg-emerald-50 text-emerald-700 font-bold' },
+                { label: 'Link Live', count: stats.statusBreakdown?.link_live || 0, color: 'bg-emerald-50 text-emerald-700 font-semibold' },
                 { label: 'Lost', count: stats.statusBreakdown?.lost || 0, color: 'bg-rose-50 text-rose-700' },
               ].map((stage) => (
                 <div key={stage.label} className={`p-2.5 rounded-xl border border-gray-100 ${stage.color}`}>
-                  <div className="text-base font-extrabold mb-0.5">{stage.count}</div>
+                  <div className="text-base font-semibold mb-0.5">{stage.count}</div>
                   <div className="text-[10px] leading-tight font-medium">{stage.label}</div>
                 </div>
               ))}
@@ -734,7 +734,7 @@ export default function CampaignDetail() {
 
                   <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
                     <div className="text-right">
-                      <span className="font-extrabold text-gray-900 text-sm">
+                      <span className="font-semibold text-gray-800 text-sm">
                         ${l.cost || 0}
                       </span>
                       <div className="text-[10px] text-gray-400">Cost</div>

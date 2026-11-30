@@ -293,7 +293,7 @@ export default function Tasks() {
             )}
             <span>{label}</span>
             <span
-              className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded-full ${
+              className={`text-[10px] font-medium font-mono px-1.5 py-0.2 rounded-full ${
                 key === 'overdue' && count > 0
                   ? 'bg-rose-100 text-rose-700'
                   : filter === key
