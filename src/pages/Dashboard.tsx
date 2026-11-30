@@ -11,29 +11,56 @@ import {
   Sparkles,
   Award,
   ChevronRight,
-  Clock,
   Plus,
   Briefcase,
   Check,
   CheckCircle2,
-  RotateCcw,
-  AlertCircle,
-  type LucideIcon,
 } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '../api/client'
 import { useClient } from '../context/ClientContext'
 
+interface DashboardTask {
+  _id: string
+  title: string
+  dueAt: string
+  isDone: boolean
+  type?: string
+  prospect?: {
+    _id?: string
+    domain?: string
+    contactName?: string
+    contactEmail?: string
+  } | null
+}
+
+interface DashboardCampaign {
+  _id: string
+  name: string
+  status: string
+  type?: string
+  linksWon?: number
+  goalLinks?: number
+  linksProgress?: number
+  client?: {
+    _id: string
+    name: string
+    domain?: string
+  } | null
+}
+
 export default function Dashboard() {
   const queryClient = useQueryClient()
-  const { selectedClientId, clients } = useClient()
+  const { selectedClientId } = useClient()
 
   const [taskTab, setTaskTab] = useState<'today' | 'overdue'>('today')
   const [quickTaskTitle, setQuickTaskTitle] = useState('')
+  const [quickTaskError, setQuickTaskError] = useState<string | null>(null)
   const [completingTaskId, setCompletingTaskId] = useState<string | null>(null)
+  const [snoozingTaskId, setSnoozingTaskId] = useState<string | null>(null)
 
   // Fetch live metrics from reports endpoint
-  const { data: reportData, isLoading } = useQuery({
+  const { data: reportData, isLoading: isReportLoading } = useQuery({
     queryKey: ['dashboard-metrics', selectedClientId],
     queryFn: async () => {
       const url = selectedClientId ? `/reports?range=all&client=${selectedClientId}` : '/reports?range=all'
@@ -53,7 +80,7 @@ export default function Dashboard() {
   })
 
   // Fetch today's focus tasks
-  const { data: todayTasksData } = useQuery({
+  const { data: todayTasksData, isLoading: isTodayTasksLoading } = useQuery<DashboardTask[]>({
     queryKey: ['dashboard-tasks-today'],
     queryFn: async () => {
       const res = await api.get('/tasks?filter=today&limit=5')
@@ -63,7 +90,7 @@ export default function Dashboard() {
   })
 
   // Fetch overdue tasks
-  const { data: overdueTasksData } = useQuery({
+  const { data: overdueTasksData, isLoading: isOverdueTasksLoading } = useQuery<DashboardTask[]>({
     queryKey: ['dashboard-tasks-overdue'],
     queryFn: async () => {
       const res = await api.get('/tasks?filter=overdue&limit=5')
@@ -95,6 +122,7 @@ export default function Dashboard() {
   // Snooze Task Mutation (+3 days)
   const snoozeMutation = useMutation({
     mutationFn: async (id: string) => {
+      setSnoozingTaskId(id)
       const res = await api.patch(`/tasks/${id}/snooze`, { days: 3 })
       return res.data
     },
@@ -103,6 +131,10 @@ export default function Dashboard() {
       queryClient.invalidateQueries({ queryKey: ['dashboard-tasks-today'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard-tasks-overdue'] })
       queryClient.invalidateQueries({ queryKey: ['tasks'] })
+      setSnoozingTaskId(null)
+    },
+    onError: () => {
+      setSnoozingTaskId(null)
     },
   })
 
@@ -118,10 +150,14 @@ export default function Dashboard() {
     },
     onSuccess: () => {
       setQuickTaskTitle('')
+      setQuickTaskError(null)
       queryClient.invalidateQueries({ queryKey: ['task-counts'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard-tasks-today'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard-tasks-overdue'] })
       queryClient.invalidateQueries({ queryKey: ['tasks'] })
+    },
+    onError: (err: any) => {
+      setQuickTaskError(err.response?.data?.message || 'Failed to create task')
     },
   })
 
@@ -132,7 +168,7 @@ export default function Dashboard() {
   }
 
   // Fetch recent campaigns
-  const { data: campaignsData } = useQuery({
+  const { data: campaignsData, isLoading: isCampaignsLoading } = useQuery({
     queryKey: ['recent-campaigns', selectedClientId],
     queryFn: async () => {
       const url = selectedClientId
@@ -152,6 +188,8 @@ export default function Dashboard() {
     winRate: 0,
     totalSpend: 0,
     costPerLink: 0,
+    overallConversion: 0,
+    avgDr: 0,
   }
 
   const funnel = reportData?.funnel || [
@@ -163,12 +201,13 @@ export default function Dashboard() {
   ]
 
   const taskCounts = taskCountsData || { today: 0, overdue: 0, upcoming: 0, urgentTotal: 0 }
-  const recentCampaigns = campaignsData?.campaigns || []
+  const recentCampaigns: DashboardCampaign[] = campaignsData?.campaigns || []
+  const totalCampaignsCount = campaignsData?.pagination?.total ?? recentCampaigns.length
 
   const stats = [
     {
       label: 'Emails Sent',
-      value: kpis.emailsSent.toString(),
+      value: (kpis.emailsSent ?? 0).toLocaleString(),
       sub: 'Total pitches sent',
       icon: Mail,
       color: 'text-indigo-600',
@@ -176,15 +215,15 @@ export default function Dashboard() {
     },
     {
       label: 'Links Won',
-      value: kpis.linksWon.toString(),
-      sub: `${kpis.winRate}% of replies won`,
+      value: (kpis.linksWon ?? 0).toLocaleString(),
+      sub: `${kpis.winRate ?? 0}% of replies won`,
       icon: Award,
       color: 'text-emerald-600',
       bg: 'bg-emerald-50',
     },
     {
       label: 'Active Prospects',
-      value: kpis.totalProspects.toString(),
+      value: (kpis.totalProspects ?? 0).toLocaleString(),
       sub: 'Across campaigns',
       icon: Users,
       color: 'text-blue-600',
@@ -192,16 +231,16 @@ export default function Dashboard() {
     },
     {
       label: 'Active Campaigns',
-      value: (recentCampaigns.length || 0).toString(),
-      sub: 'In active scope',
+      value: totalCampaignsCount.toString(),
+      sub: `${recentCampaigns.length} shown below`,
       icon: Target,
       color: 'text-purple-600',
       bg: 'bg-purple-50',
     },
     {
       label: 'Live Reply Rate',
-      value: `${kpis.replyRate}%`,
-      sub: `${kpis.replies} replies logged`,
+      value: `${kpis.replyRate ?? 0}%`,
+      sub: `${kpis.replies ?? 0} replies logged`,
       icon: TrendingUp,
       color: 'text-violet-600',
       bg: 'bg-violet-50',
@@ -211,8 +250,8 @@ export default function Dashboard() {
       value: taskCounts.today.toString(),
       sub: `${taskCounts.overdue} overdue`,
       icon: CheckSquare,
-      color: taskCounts.urgentTotal > 0 ? 'text-rose-600' : 'text-slate-600',
-      bg: taskCounts.urgentTotal > 0 ? 'bg-rose-50' : 'bg-slate-100',
+      color: taskCounts.overdue > 0 ? 'text-rose-600' : taskCounts.today > 0 ? 'text-amber-600' : 'text-slate-600',
+      bg: taskCounts.overdue > 0 ? 'bg-rose-50' : taskCounts.today > 0 ? 'bg-amber-50' : 'bg-slate-100',
     },
   ]
 
@@ -223,6 +262,22 @@ export default function Dashboard() {
     { label: 'Email Pitch Templates', to: '/app/templates', icon: Mail },
     { label: 'Log Live Won Link', to: '/app/links', icon: Link2 },
   ]
+
+  const isCurrentTasksLoading = taskTab === 'today' ? isTodayTasksLoading : isOverdueTasksLoading
+  const currentTasks = taskTab === 'today' ? (todayTasksData || []) : (overdueTasksData || [])
+
+  const getCampaignStatusBadge = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case 'active':
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+      case 'paused':
+        return 'bg-amber-50 text-amber-700 border-amber-200/80'
+      case 'completed':
+        return 'bg-blue-50 text-blue-700 border-blue-200/80'
+      default:
+        return 'bg-indigo-50 text-indigo-700 border-indigo-100'
+    }
+  }
 
   return (
     <div className="space-y-6 max-w-7xl">
@@ -278,7 +333,11 @@ export default function Dashboard() {
               </div>
             </div>
             <div>
-              <p className="text-2xl font-semibold text-gray-800 tracking-tight">{value}</p>
+              {isReportLoading ? (
+                <div className="h-7 w-16 bg-slate-100 animate-pulse rounded-md my-0.5" />
+              ) : (
+                <p className="text-2xl font-semibold text-gray-800 tracking-tight">{value}</p>
+              )}
               <p className="text-[11px] text-gray-400 mt-0.5 truncate">{sub}</p>
             </div>
           </div>
@@ -317,7 +376,7 @@ export default function Dashboard() {
                         <span>{s.label}</span>
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-gray-800">{s.count}</span>
+                        <span className="font-semibold text-gray-800">{s.count.toLocaleString()}</span>
                         <span className="text-[11px] font-normal text-gray-400 w-10 text-right">
                           {s.pct}%
                         </span>
@@ -326,7 +385,7 @@ export default function Dashboard() {
                     <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                       <div
                         className={`h-full ${barColor} rounded-full transition-all duration-500`}
-                        style={{ width: `${Math.max(4, s.pct)}%` }}
+                        style={{ width: s.count > 0 ? `${Math.max(4, s.pct)}%` : '0%' }}
                       />
                     </div>
                   </div>
@@ -372,7 +431,7 @@ export default function Dashboard() {
                   }`}
                 >
                   <span>Due Today</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 font-mono">
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 font-mono">
                     {taskCounts.today}
                   </span>
                 </button>
@@ -386,35 +445,52 @@ export default function Dashboard() {
                   }`}
                 >
                   <span>Overdue</span>
-                  {taskCounts.overdue > 0 && (
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-mono">
-                      {taskCounts.overdue}
-                    </span>
-                  )}
+                  <span
+                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                      taskCounts.overdue > 0
+                        ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                        : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    {taskCounts.overdue}
+                  </span>
                 </button>
               </div>
 
               {/* Quick Add Inline Form */}
-              <form onSubmit={handleQuickAdd} className="flex items-center gap-2 mb-3">
-                <input
-                  type="text"
-                  placeholder="+ Add quick follow-up task..."
-                  value={quickTaskTitle}
-                  onChange={(e) => setQuickTaskTitle(e.target.value)}
-                  className="flex-1 px-3 py-1.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-indigo-500 focus:outline-none bg-white font-medium"
-                />
-                <button
-                  type="submit"
-                  disabled={!quickTaskTitle.trim() || createQuickTaskMutation.isPending}
-                  className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-medium disabled:opacity-50 shadow-2xs transition-colors shrink-0"
-                >
-                  {createQuickTaskMutation.isPending ? 'Adding...' : 'Add'}
-                </button>
+              <form onSubmit={handleQuickAdd} className="flex flex-col gap-1.5 mb-3">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="+ Add quick follow-up task..."
+                    value={quickTaskTitle}
+                    onChange={(e) => {
+                      setQuickTaskTitle(e.target.value)
+                      if (quickTaskError) setQuickTaskError(null)
+                    }}
+                    className="flex-1 px-3 py-1.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-indigo-500 focus:outline-none bg-white font-medium"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!quickTaskTitle.trim() || createQuickTaskMutation.isPending}
+                    className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-medium disabled:opacity-50 shadow-2xs transition-colors shrink-0"
+                  >
+                    {createQuickTaskMutation.isPending ? 'Adding...' : 'Add'}
+                  </button>
+                </div>
+                {quickTaskError && (
+                  <p className="text-[11px] text-rose-600 px-1 font-medium">{quickTaskError}</p>
+                )}
               </form>
 
               {/* Active Task List */}
               <div className="space-y-2 mb-3 min-h-[120px]">
-                {((taskTab === 'today' ? todayTasksData : overdueTasksData) || []).length === 0 ? (
+                {isCurrentTasksLoading ? (
+                  <div className="space-y-2">
+                    <div className="p-3 rounded-xl border border-slate-100 bg-slate-50/50 animate-pulse h-12" />
+                    <div className="p-3 rounded-xl border border-slate-100 bg-slate-50/50 animate-pulse h-12" />
+                  </div>
+                ) : currentTasks.length === 0 ? (
                   <div className="text-center py-6 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
                     <CheckCircle2 size={22} className="text-emerald-500 mx-auto mb-1.5" />
                     <p className="text-xs font-medium text-gray-700">
@@ -427,7 +503,7 @@ export default function Dashboard() {
                     </p>
                   </div>
                 ) : (
-                  ((taskTab === 'today' ? todayTasksData : overdueTasksData) || []).map((t: any) => (
+                  currentTasks.map((t) => (
                     <div
                       key={t._id}
                       className="p-2.5 rounded-xl border border-slate-200/80 bg-white hover:border-slate-300 transition-all flex items-start justify-between gap-2.5 group"
@@ -467,11 +543,12 @@ export default function Dashboard() {
                       {/* Quick Snooze +3d button */}
                       <button
                         type="button"
+                        disabled={snoozingTaskId === t._id}
                         onClick={() => snoozeMutation.mutate(t._id)}
-                        className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors text-[10px] shrink-0 font-mono"
+                        className="px-1.5 py-1 text-slate-400 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors text-[10px] shrink-0 font-mono disabled:opacity-40"
                         title="Snooze 3 days"
                       >
-                        +3d
+                        {snoozingTaskId === t._id ? '...' : '+3d'}
                       </button>
                     </div>
                   ))
@@ -525,7 +602,13 @@ export default function Dashboard() {
           </Link>
         </div>
 
-        {recentCampaigns.length === 0 ? (
+        {isCampaignsLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div className="p-4 rounded-xl border border-slate-100 bg-slate-50/50 animate-pulse h-28" />
+            <div className="p-4 rounded-xl border border-slate-100 bg-slate-50/50 animate-pulse h-28" />
+            <div className="p-4 rounded-xl border border-slate-100 bg-slate-50/50 animate-pulse h-28" />
+          </div>
+        ) : recentCampaigns.length === 0 ? (
           <div className="text-center py-10 border border-dashed border-slate-200 rounded-2xl">
             <Target size={28} className="text-slate-300 mx-auto mb-2" />
             <h4 className="text-sm font-bold text-slate-800">No campaigns created yet</h4>
@@ -542,7 +625,7 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {recentCampaigns.map((camp: any) => (
+            {recentCampaigns.map((camp) => (
               <Link
                 key={camp._id}
                 to={`/app/campaigns/${camp._id}`}
@@ -553,12 +636,16 @@ export default function Dashboard() {
                     <h4 className="text-xs font-medium text-gray-800 group-hover:text-indigo-600 transition-colors truncate">
                       {camp.name}
                     </h4>
-                    <span className="text-[10px] font-medium px-1.5 py-0.2 rounded uppercase bg-indigo-50 text-indigo-700 border border-indigo-100">
+                    <span
+                      className={`text-[10px] font-medium px-1.5 py-0.2 rounded uppercase border ${getCampaignStatusBadge(
+                        camp.status
+                      )}`}
+                    >
                       {camp.status}
                     </span>
                   </div>
 
-                  {camp.client && (
+                  {camp.client && typeof camp.client === 'object' && camp.client.name && (
                     <p className="text-[11px] text-slate-400 flex items-center gap-1 mb-3">
                       <Briefcase size={11} />
                       <span className="truncate">{camp.client.name}</span>
@@ -579,7 +666,8 @@ export default function Dashboard() {
                       style={{
                         width: `${Math.min(
                           100,
-                          Math.round(((camp.linksWon || 0) / (camp.goalLinks || 1)) * 100)
+                          camp.linksProgress ??
+                            Math.round(((camp.linksWon || 0) / (camp.goalLinks || 1)) * 100)
                         )}%`,
                       }}
                     />
