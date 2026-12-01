@@ -9,6 +9,7 @@ import scraperRoutes from './scraper.routes.js';
 import templateRoutes from './template.routes.js';
 import taskRoutes from './task.routes.js';
 import reportRoutes from './report.routes.js';
+import notificationRoutes from './notification.routes.js';
 
 const router = Router();
 
@@ -22,6 +23,7 @@ router.use('/scrape', scraperRoutes);
 router.use('/templates', templateRoutes);
 router.use('/tasks', taskRoutes);
 router.use('/reports', reportRoutes);
+router.use('/notifications', notificationRoutes);
 
 // Health check endpoint
 router.get('/health', (req, res) => {

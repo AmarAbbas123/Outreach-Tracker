@@ -2,6 +2,7 @@ import Campaign from '../models/Campaign.js';
 import Client from '../models/Client.js';
 import Prospect from '../models/Prospect.js';
 import Link from '../models/Link.js';
+import { logNotification } from '../utils/notification.js';
 
 // GET /campaigns?client=&status=&search=&page=1&limit=50
 export const listCampaigns = async (req, res, next) => {
@@ -175,6 +176,17 @@ export const createCampaign = async (req, res, next) => {
     });
 
     const populated = await Campaign.findById(campaign._id).populate('client', 'name domain').lean();
+
+    logNotification({
+      workspace: workspaceId,
+      user: req.user?._id,
+      type: 'create',
+      entityType: 'campaign',
+      entityId: campaign._id,
+      title: 'Campaign Launched',
+      message: `Campaign "${campaign.name}" was launched.`,
+      link: `/app/campaigns/${campaign._id}`,
+    });
 
     res.status(201).json({ success: true, data: { campaign: populated } });
   } catch (err) {
@@ -363,6 +375,16 @@ export const deleteCampaign = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Campaign not found.' });
     }
 
+    logNotification({
+      workspace: req.workspaceId,
+      user: req.user?._id,
+      type: 'delete',
+      entityType: 'campaign',
+      title: 'Campaign Deleted',
+      message: `Campaign "${campaign.name}" was permanently removed.`,
+      link: '/app/campaigns',
+    });
+
     res.json({ success: true, message: 'Campaign deleted.' });
   } catch (err) {
     next(err);
@@ -407,6 +429,17 @@ export const createCampaignLink = async (req, res, next) => {
       liveDate: liveDate ? new Date(liveDate) : new Date(),
       status: status || 'live',
       notes: notes || '',
+    });
+
+    logNotification({
+      workspace: req.workspaceId,
+      user: req.user?._id,
+      type: 'create',
+      entityType: 'link',
+      entityId: link._id,
+      title: 'Backlink Won!',
+      message: `Won backlink logged: ${sourceUrl}`,
+      link: '/app/links',
     });
 
     res.status(201).json({ success: true, data: { link } });

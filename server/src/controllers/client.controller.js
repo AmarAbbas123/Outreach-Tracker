@@ -2,6 +2,7 @@ import Client from '../models/Client.js';
 import Campaign from '../models/Campaign.js';
 import Prospect from '../models/Prospect.js';
 import normalizeDomain from '../utils/normalizeDomain.js';
+import { logNotification } from '../utils/notification.js';
 
 // GET /clients?search=&archived=false&page=1&limit=25
 export const listClients = async (req, res, next) => {
@@ -152,6 +153,17 @@ export const createClient = async (req, res, next) => {
       notes: notes || '',
     });
 
+    logNotification({
+      workspace: workspaceId,
+      user: req.user?._id,
+      type: 'create',
+      entityType: 'client',
+      entityId: client._id,
+      title: 'Client Added',
+      message: `Client "${client.name}" was added to directory.`,
+      link: `/app/clients/${client._id}`,
+    });
+
     res.status(201).json({ success: true, data: { client } });
   } catch (err) {
     next(err);
@@ -299,6 +311,16 @@ export const deleteClient = async (req, res, next) => {
     if (!client) {
       return res.status(404).json({ success: false, message: 'Client not found.' });
     }
+
+    logNotification({
+      workspace: req.workspaceId,
+      user: req.user?._id,
+      type: 'delete',
+      entityType: 'client',
+      title: 'Client Deleted',
+      message: `Client "${client.name}" was permanently deleted.`,
+      link: '/app/clients',
+    });
 
     res.json({ success: true, message: 'Client successfully deleted.' });
   } catch (err) {
