@@ -336,7 +336,7 @@ export default function Pipeline() {
       {/* ─── KANBAN BOARD VIEW ─────────────────────────────────────────────── */}
       {view === 'kanban' && (
         <div className="flex-1 overflow-x-auto pb-4 pt-1">
-          <div className="flex gap-3.5 min-h-[calc(100vh-210px)] min-w-max">
+          <div className="flex gap-3 sm:gap-3.5 min-h-[calc(100dvh-230px)] min-w-max">
             {STAGES.map((stage) => {
               const stageProspects = prospectsByStage[stage.key] || []
               const isDropTarget = dropOverStage === stage.key
@@ -365,7 +365,7 @@ export default function Pipeline() {
                     setDropOverStage(null)
                     setDraggingId(null)
                   }}
-                  className={`w-72 shrink-0 rounded-2xl border p-3 flex flex-col gap-2.5 transition-all duration-200 ${
+                  className={`w-[78vw] sm:w-72 shrink-0 rounded-2xl border p-3 flex flex-col gap-2.5 transition-all duration-200 ${
                     stage.color
                   } ${stage.border} ${isDropTarget ? 'ring-2 ring-indigo-500 shadow-md bg-indigo-50/40 border-indigo-300' : ''}`}
                 >

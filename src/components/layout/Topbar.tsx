@@ -1,4 +1,4 @@
-import { Bell, Search, ChevronDown, LogOut, Briefcase, Check, Plus, Menu, Globe, Sparkles } from 'lucide-react'
+import { Bell, Search, ChevronDown, LogOut, Check, Plus, Menu, Globe } from 'lucide-react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { useState, useRef, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
@@ -18,10 +18,11 @@ const pageTitles: Record<string, string> = {
 }
 
 interface TopbarProps {
+  mobileMenuOpen?: boolean
   onToggleMobileMenu?: () => void
 }
 
-export default function Topbar({ onToggleMobileMenu }: TopbarProps) {
+export default function Topbar({ mobileMenuOpen = false, onToggleMobileMenu }: TopbarProps) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
@@ -78,32 +79,33 @@ export default function Topbar({ onToggleMobileMenu }: TopbarProps) {
 
   return (
     <header className="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 flex items-center justify-between px-3 sm:px-6 shrink-0 gap-2 sm:gap-4 z-20">
-      <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
+      <div className="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1">
         {/* Mobile Hamburger Menu Toggle */}
         <button
           type="button"
           onClick={onToggleMobileMenu}
-          className="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors shrink-0"
-          aria-label="Open navigation menu"
+          className="lg:hidden p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors shrink-0"
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileMenuOpen}
         >
           <Menu size={20} />
         </button>
 
         {/* Current Module Title */}
-        <div className="flex flex-col min-w-0">
-          <h1 className="text-sm sm:text-base font-semibold text-gray-800 tracking-tight shrink-0 truncate">
+        <div className="min-w-0">
+          <h1 className="text-sm sm:text-base font-semibold text-gray-800 tracking-tight truncate">
             {title}
           </h1>
         </div>
 
-        <span className="hidden sm:inline-block text-slate-300 font-light">/</span>
+        <span className="hidden sm:inline-block text-slate-300 font-light shrink-0">/</span>
 
         {/* Global Client Filter Dropdown */}
         <div className="relative shrink-0" ref={clientRef}>
           <button
             type="button"
             onClick={() => setClientDropdownOpen(!clientDropdownOpen)}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
               selectedClient
                 ? 'bg-indigo-50/90 border-indigo-200 text-indigo-700 hover:bg-indigo-100/70 shadow-2xs'
                 : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900'
@@ -112,11 +114,11 @@ export default function Topbar({ onToggleMobileMenu }: TopbarProps) {
           >
             <div className="flex items-center gap-1.5">
               <span
-                className={`w-2 h-2 rounded-full ${
+                className={`w-2 h-2 rounded-full shrink-0 ${
                   selectedClient ? 'bg-indigo-600 animate-pulse' : 'bg-slate-400'
                 }`}
               />
-              <span className="max-w-[85px] sm:max-w-[130px] truncate">
+              <span className="max-w-[70px] sm:max-w-[130px] truncate">
                 {selectedClient ? selectedClient.name : 'All Clients'}
               </span>
             </div>
@@ -124,7 +126,7 @@ export default function Topbar({ onToggleMobileMenu }: TopbarProps) {
           </button>
 
           {clientDropdownOpen && (
-            <div className="absolute left-0 mt-2 w-64 max-w-[90vw] bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50 animate-in fade-in zoom-in-95">
+            <div className="fixed left-3 right-3 top-[68px] sm:absolute sm:left-0 sm:right-auto sm:top-auto sm:mt-2 sm:w-64 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50 animate-in fade-in zoom-in-95">
               <div className="px-3 pb-2 border-b border-slate-100">
                 <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
                   Filter by Client Scope

@@ -1,4 +1,4 @@
-import { NavLink, Link, useLocation } from 'react-router-dom'
+import { NavLink, Link } from 'react-router-dom'
 import {
   LayoutDashboard,
   Users,
@@ -11,11 +11,9 @@ import {
   BarChart3,
   Settings,
   X,
-  Sparkles,
   type LucideIcon,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect } from 'react'
 import api from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 
@@ -64,15 +62,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ isMobile, onClose }: SidebarProps) {
-  const location = useLocation()
   const { user } = useAuth()
-
-  // Auto-close mobile drawer on route change
-  useEffect(() => {
-    if (isMobile && onClose) {
-      onClose()
-    }
-  }, [location.pathname])
 
   // Fetch live task counts for the sidebar badge
   const { data: taskCountsData } = useQuery({
@@ -101,8 +91,14 @@ export default function Sidebar({ isMobile, onClose }: SidebarProps) {
       }`}
     >
       {/* Brand Header */}
-      <div className="h-16 flex items-center justify-between px-5 border-b border-slate-100">
-        <Link to="/app/dashboard" className="flex items-center gap-3 group">
+      <div className="h-16 flex items-center justify-between px-4 sm:px-5 border-b border-slate-100 shrink-0">
+        <Link
+          to="/app/dashboard"
+          onClick={() => {
+            if (isMobile && onClose) onClose()
+          }}
+          className="flex items-center gap-3 group min-w-0"
+        >
           <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
             <Link2 size={18} className="transition-transform group-hover:rotate-12" />
             <div className="absolute -top-1 -right-1 w-2 h-2 bg-emerald-400 rounded-full border-2 border-white ring-1 ring-emerald-500/20" />
@@ -154,7 +150,9 @@ export default function Sidebar({ isMobile, onClose }: SidebarProps) {
                         if (isMobile && onClose) onClose()
                       }}
                       className={({ isActive }) =>
-                        `flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-all group ${
+                        `flex items-center gap-2.5 px-3 ${
+                          isMobile ? 'py-2.5 text-sm' : 'py-2 text-xs'
+                        } rounded-xl font-medium transition-all group ${
                           isActive
                             ? 'bg-indigo-50/90 text-indigo-700 shadow-2xs'
                             : 'text-gray-600 hover:bg-gray-100/70 hover:text-gray-900'

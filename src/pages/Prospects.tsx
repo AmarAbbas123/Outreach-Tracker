@@ -354,14 +354,14 @@ export default function Prospects() {
       {activeTab === 'database' && (
         <>
           {/* Header */}
-          <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
               <h3 className="text-base font-semibold text-gray-900">Outreach Database</h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 Strictly validated prospect list used for outreach campaigns, emails, and won links.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <button
                 onClick={handleDownloadFixedTemplate}
                 className="flex items-center gap-1.5 px-3 py-2 border border-gray-300 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-50 transition-colors shadow-2xs cursor-pointer"
@@ -485,8 +485,8 @@ export default function Prospects() {
           </div>
 
       {/* Toolbar */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="relative flex-1 min-w-56">
+      <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+        <div className="relative flex-1 min-w-0 w-full sm:w-auto sm:min-w-56">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
@@ -507,7 +507,7 @@ export default function Prospects() {
             setListFilter(e.target.value)
             setPage(1)
           }}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white font-medium text-gray-700"
+          className="flex-1 sm:flex-initial min-w-[130px] px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white font-medium text-gray-700"
         >
           <option value="all">All Lists</option>
           {prospectLists.map((l) => (
@@ -524,7 +524,7 @@ export default function Prospects() {
             setCampaignFilter(e.target.value)
             setPage(1)
           }}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white font-medium text-gray-700"
+          className="flex-1 sm:flex-initial min-w-[130px] px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white font-medium text-gray-700"
         >
           <option value="all">All Campaigns</option>
           {campaigns.map((c) => (
@@ -541,7 +541,7 @@ export default function Prospects() {
             setStatusFilter(e.target.value as ProspectStatus | 'all')
             setPage(1)
           }}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white font-medium text-gray-700"
+          className="flex-1 sm:flex-initial min-w-[130px] px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white font-medium text-gray-700"
         >
           <option value="all">All Statuses</option>
           {(Object.keys(statusLabels) as ProspectStatus[]).map((s) => (
@@ -554,7 +554,7 @@ export default function Prospects() {
 
       {/* Bulk Action Bar (Floating when items selected) */}
       {selected.length > 0 && (
-        <div className="flex items-center justify-between gap-4 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3 text-sm text-indigo-900 shadow-sm animate-in fade-in">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3 text-sm text-indigo-900 shadow-sm animate-in fade-in">
           <div className="flex items-center gap-2">
             <span className="font-semibold px-2 py-0.5 bg-indigo-200/80 rounded-md text-xs">
               {selected.length} selected

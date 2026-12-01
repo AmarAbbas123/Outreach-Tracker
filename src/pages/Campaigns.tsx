@@ -272,7 +272,7 @@ export default function Campaigns() {
 
       {/* Toolbar */}
       <div className="flex items-center gap-3 flex-wrap justify-between bg-white p-3 rounded-xl border border-gray-200/80 shadow-xs">
-        <div className="flex items-center gap-3 flex-1 min-w-48 max-w-md">
+        <div className="flex items-center gap-3 flex-1 min-w-0 w-full sm:w-auto sm:min-w-48 max-w-md">
           <div className="relative flex-1">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input

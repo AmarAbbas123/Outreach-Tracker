@@ -263,7 +263,7 @@ export default function Settings() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Navigation Sidebar Tabs */}
         <div className="lg:col-span-3">
-          <div className="bg-white rounded-2xl border border-gray-200/80 p-2 shadow-2xs space-y-1">
+          <div className="bg-white rounded-2xl border border-gray-200/80 p-1.5 lg:p-2 shadow-2xs flex lg:flex-col overflow-x-auto no-scrollbar gap-1 lg:space-y-1">
             {tabs.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -273,20 +273,20 @@ export default function Settings() {
                   setErrorMsg('')
                   setSuccessMsg('')
                 }}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-all text-left ${
+                className={`shrink-0 lg:w-full flex items-center gap-2 lg:gap-3 px-3 py-2 lg:py-2.5 rounded-xl text-xs font-medium transition-all text-left whitespace-nowrap ${
                   activeTab === id
                     ? 'bg-indigo-50 text-indigo-700 shadow-2xs'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
-                <Icon size={16} className={activeTab === id ? 'text-indigo-600' : 'text-gray-400'} />
+                <Icon size={15} className={activeTab === id ? 'text-indigo-600 shrink-0' : 'text-gray-400 shrink-0'} />
                 <span className="truncate">{label}</span>
               </button>
             ))}
           </div>
 
           {/* Quick Info Box */}
-          <div className="mt-4 p-4 rounded-2xl bg-gradient-to-br from-indigo-50/50 to-purple-50/40 border border-indigo-100/70 text-xs text-gray-600 space-y-2">
+          <div className="hidden lg:block mt-4 p-4 rounded-2xl bg-gradient-to-br from-indigo-50/50 to-purple-50/40 border border-indigo-100/70 text-xs text-gray-600 space-y-2">
             <div className="flex items-center gap-2 text-indigo-700 font-medium">
               <Sparkles size={14} />
               <span>Autonomous Outreach Engine</span>
