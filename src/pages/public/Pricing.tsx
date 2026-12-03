@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, ArrowRight, ChevronDown, ChevronUp } from 'lucide-react'
+import { Check, ArrowRight, ChevronDown, ChevronUp, Sparkles } from 'lucide-react'
 
 interface PricingTier {
   name: string
@@ -19,11 +19,11 @@ const tiers: PricingTier[] = [
     name: 'Starter',
     price: { monthly: '$0', annual: '$0' },
     period: '/month',
-    description: 'Perfect for solo founders and beginners.',
+    description: 'For solo founders testing outreach workflows.',
     features: [
       '1 active campaign',
-      'Up to 50 prospects',
-      '8-stage Kanban pipeline',
+      'Up to 50 prospects & custom lists',
+      '9-stage visual Kanban pipeline',
       'Personalized email templates',
       'Won backlink logging',
     ],
@@ -44,7 +44,7 @@ const tiers: PricingTier[] = [
       'Live backlink verification checks',
       'Full ROI & performance reports',
     ],
-    cta: 'Start 14-day trial',
+    cta: 'Start 14-day free trial',
     ctaHref: '/signup',
     highlighted: true,
     badge: 'Most Popular',
@@ -53,11 +53,11 @@ const tiers: PricingTier[] = [
     name: 'Agency',
     price: { monthly: '$79', annual: '$63' },
     period: '/month',
-    description: 'For SEO agencies running client outreach.',
+    description: 'For SEO agencies managing multiple clients.',
     features: [
       'Everything in Pro tier',
       'Up to 5 team member seats',
-      'Multi-client isolated workspaces',
+      'Multi-client isolated scopes',
       'Custom webhook integrations',
       'Priority support & CSV exports',
     ],
@@ -70,59 +70,70 @@ const tiers: PricingTier[] = [
 const faqs = [
   {
     q: 'Is there a free trial?',
-    a: 'Yes. The Pro plan includes a 14-day free trial with zero upfront credit card requirement.',
+    a: 'Yes. The Pro plan includes a 14-day free trial with no upfront credit card required.',
   },
   {
-    q: 'Can I cancel or change plans anytime?',
-    a: 'Yes, you can upgrade, downgrade, or cancel your subscription directly from your settings at any time.',
+    q: 'Can I cancel or switch plans anytime?',
+    a: 'Yes, you can upgrade, downgrade, or cancel directly from your workspace settings anytime.',
   },
   {
     q: 'How does the annual discount work?',
-    a: 'Choosing annual billing saves 20% across all paid plans ($23/mo for Pro, $63/mo for Agency).',
+    a: 'Annual billing saves 20% across all paid plans ($23/mo for Pro, $63/mo for Agency).',
   },
   {
     q: 'Is my outreach data private?',
-    a: 'Yes. Every workspace is isolated and secured with JWT encryption, rate limiting, and strict SSRF protections.',
+    a: 'Yes. Workspaces are fully isolated and secured with JWT authentication, rate limiting, and SSRF protections.',
   },
 ]
 
 export default function Pricing() {
   const [annual, setAnnual] = useState(false)
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [openFaq, setOpenFaq] = useState<number | null>(0)
 
   return (
-    <div className="bg-white text-gray-800">
+    <div className="bg-white text-slate-800">
       {/* ─── Hero Section ────────────────────────────────────────────────────── */}
-      <section className="pt-10 pb-8 sm:pt-20 sm:pb-14 text-center">
-        <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
-          <span className="inline-block text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200/60 px-3 py-1 rounded-full mb-4">
-            Pricing Plans
+      <section className="relative pt-12 pb-10 sm:pt-20 sm:pb-14 text-center overflow-hidden">
+        <div
+          className="absolute inset-0 pointer-events-none opacity-55 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_15%,#000_50%,transparent_100%)]"
+          style={{
+            backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+          }}
+          aria-hidden="true"
+        />
+
+        <div className="container mx-auto px-4 sm:px-6 max-w-4xl relative z-10">
+          <span className="inline-block text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200/60 px-3.5 py-1 rounded-full mb-4">
+            Simple Pricing
           </span>
-          <h1 className="text-3xl sm:text-5xl font-semibold text-gray-900 tracking-tight leading-tight mb-4">
-            Simple, transparent pricing
+          <h1 className="text-3xl sm:text-5xl font-semibold text-slate-900 tracking-tight leading-tight mb-4">
+            Transparent plans that scale with you
           </h1>
-          <p className="text-sm sm:text-lg text-gray-600 max-w-xl mx-auto mb-7 sm:mb-8">
-            Start for free. Scale your outreach as your client campaigns grow.
+          <p className="text-sm sm:text-lg text-slate-600 max-w-xl mx-auto mb-8">
+            Start free with zero friction. Upgrade only when your outreach volume grows.
           </p>
 
-          {/* Billing Interval Switcher */}
-          <div className="inline-flex flex-wrap items-center justify-center gap-1 sm:gap-2 bg-gray-100 p-1 rounded-xl max-w-full">
+          {/* Segmented Billing Switcher */}
+          <div className="inline-flex flex-wrap items-center justify-center gap-1 bg-slate-100/90 p-1 rounded-2xl border border-slate-200/70 max-w-full">
             <button
+              type="button"
               onClick={() => setAnnual(false)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                !annual ? 'bg-white text-gray-900 shadow-2xs' : 'text-gray-500 hover:text-gray-800'
+              className={`px-4 py-1.5 rounded-xl text-xs font-medium transition-all ${
+                !annual ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/60' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               Monthly
             </button>
             <button
+              type="button"
               onClick={() => setAnnual(true)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 ${
-                annual ? 'bg-white text-gray-900 shadow-2xs' : 'text-gray-500 hover:text-gray-800'
+              className={`px-4 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 ${
+                annual ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/60' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               <span>Annual</span>
-              <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.2 rounded font-medium">
+              <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-1.5 py-0.5 rounded-full font-medium">
                 Save 20%
               </span>
             </button>
@@ -130,40 +141,43 @@ export default function Pricing() {
         </div>
       </section>
 
-      {/* ─── Pricing Tiers ───────────────────────────────────────────────────── */}
-      <section className="pb-14 sm:pb-20">
+      {/* ─── Pricing Cards ───────────────────────────────────────────────────── */}
+      <section className="pb-16 sm:pb-20 pt-2">
         <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-5 lg:gap-6 items-stretch">
             {tiers.map((tier) => (
               <div
                 key={tier.name}
-                className={`relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between border transition-all ${
+                className={`relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between border transition-all ${
                   tier.highlighted
-                    ? 'border-indigo-400 bg-gradient-to-b from-indigo-50/40 via-white to-white shadow-sm ring-1 ring-indigo-200'
-                    : 'border-gray-200/90 bg-white shadow-2xs'
+                    ? 'border-indigo-300 bg-gradient-to-b from-indigo-50/50 via-white to-white shadow-[0_12px_36px_-12px_rgba(79,70,229,0.18)] ring-1 ring-indigo-200/70'
+                    : 'border-slate-200/90 bg-white shadow-2xs hover:border-slate-300'
                 }`}
               >
                 {tier.badge && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-[11px] font-medium px-3 py-0.5 rounded-full shadow-2xs whitespace-nowrap">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 bg-indigo-600 text-white text-[11px] font-medium px-3 py-0.5 rounded-full shadow-xs whitespace-nowrap">
+                    <Sparkles className="w-3 h-3 text-indigo-200" />
                     {tier.badge}
                   </span>
                 )}
 
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-1">{tier.name}</h3>
-                  <p className="text-xs text-gray-500 mb-5 leading-relaxed">{tier.description}</p>
+                  <h3 className="text-base font-semibold text-slate-900 mb-1">{tier.name}</h3>
+                  <p className="text-xs text-slate-500 mb-5 leading-relaxed">{tier.description}</p>
 
-                  <div className="flex items-baseline gap-1 mb-6">
-                    <span className="text-3xl sm:text-4xl font-semibold text-gray-900">
+                  <div className="flex items-baseline gap-1 pb-6 mb-6 border-b border-slate-100">
+                    <span className="text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight">
                       {annual ? tier.price.annual : tier.price.monthly}
                     </span>
-                    <span className="text-xs text-gray-400">{tier.period}</span>
+                    <span className="text-xs text-slate-400">{tier.period}</span>
                   </div>
 
-                  <ul className="space-y-2.5 mb-8 text-xs text-gray-600">
+                  <ul className="space-y-3 mb-8 text-xs sm:text-[13px] text-slate-600">
                     {tier.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <Check className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
+                      <li key={f} className="flex items-start gap-2.5">
+                        <span className="w-4 h-4 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+                          <Check className="w-2.5 h-2.5" />
+                        </span>
                         <span>{f}</span>
                       </li>
                     ))}
@@ -172,10 +186,10 @@ export default function Pricing() {
 
                 <Link
                   to={tier.ctaHref}
-                  className={`w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-medium transition-colors ${
+                  className={`w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-[13px] font-medium transition-colors ${
                     tier.highlighted
-                      ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs'
-                      : 'border border-gray-200 text-gray-700 hover:bg-gray-50'
+                      ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs'
+                      : 'bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-700'
                   }`}
                 >
                   <span>{tier.cta}</span>
@@ -188,34 +202,34 @@ export default function Pricing() {
       </section>
 
       {/* ─── Compact FAQs ────────────────────────────────────────────────────── */}
-      <section className="py-16 bg-slate-50/60 border-t border-gray-200/80">
+      <section className="py-14 sm:py-16 bg-slate-50/70 border-t border-slate-200/80">
         <div className="container mx-auto px-4 sm:px-6 max-w-3xl">
-          <div className="text-center mb-10">
-            <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 tracking-tight">
-              Frequently Asked Questions
+          <div className="text-center mb-8 sm:mb-10">
+            <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
+              Frequently asked questions
             </h2>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {faqs.map((faq, idx) => (
               <div
                 key={faq.q}
-                className="rounded-xl border border-gray-200/80 bg-white overflow-hidden shadow-2xs"
+                className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-2xs"
               >
                 <button
                   type="button"
                   onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full flex items-center justify-between p-4 text-left text-xs sm:text-sm font-medium text-gray-800 hover:text-indigo-600 transition-colors"
+                  className="w-full flex items-center justify-between p-4 sm:px-5 text-left text-xs sm:text-sm font-medium text-slate-800 hover:text-indigo-600 transition-colors gap-3"
                 >
                   <span>{faq.q}</span>
                   {openFaq === idx ? (
-                    <ChevronUp size={16} className="text-gray-400 shrink-0" />
+                    <ChevronUp size={16} className="text-indigo-600 shrink-0" />
                   ) : (
-                    <ChevronDown size={16} className="text-gray-400 shrink-0" />
+                    <ChevronDown size={16} className="text-slate-400 shrink-0" />
                   )}
                 </button>
                 {openFaq === idx && (
-                  <div className="px-4 pb-4 text-xs text-gray-500 leading-relaxed border-t border-gray-100 pt-3">
+                  <div className="px-4 sm:px-5 pb-4 text-xs sm:text-[13px] text-slate-500 leading-relaxed border-t border-slate-100 pt-3 animate-in fade-in">
                     {faq.a}
                   </div>
                 )}
