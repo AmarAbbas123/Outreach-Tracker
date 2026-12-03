@@ -282,18 +282,25 @@ export default function Dashboard() {
   return (
     <div className="space-y-6 max-w-7xl">
       {/* ─── Hero Welcome Banner ──────────────────────────────────────────────── */}
-      <div className="relative rounded-2xl bg-gradient-to-r from-indigo-50/70 via-white to-purple-50/60 p-6 sm:p-7 shadow-xs overflow-hidden border border-indigo-100/80">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-200/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative rounded-3xl bg-gradient-to-br from-indigo-50/80 via-white to-violet-50/60 p-6 sm:p-8 shadow-2xs overflow-hidden border border-indigo-200/70">
+        <div
+          className="absolute inset-0 pointer-events-none opacity-45 [mask-image:radial-gradient(ellipse_75%_65%_at_80%_20%,#000_40%,transparent_100%)]"
+          style={{
+            backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)',
+            backgroundSize: '20px 20px',
+          }}
+          aria-hidden="true"
+        />
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100/70 border border-indigo-200/60 text-indigo-700 text-xs font-medium mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-indigo-200/60 text-indigo-700 text-xs font-medium mb-3 shadow-2xs">
               <Sparkles size={13} className="text-indigo-600" />
               <span>Autonomous Outreach Engine Active</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
               Welcome back to OutreachTracker
             </h2>
-            <p className="text-gray-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
+            <p className="text-slate-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
               Your link acquisition operations are running. Monitor response rates, follow up with warm leads, and verify live backlink placements.
             </p>
           </div>
@@ -301,14 +308,14 @@ export default function Dashboard() {
           <div className="flex items-center gap-3 shrink-0 flex-wrap">
             <Link
               to="/app/prospects"
-              className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-2xs transition-colors"
+              className="inline-flex items-center gap-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-xs transition-colors"
             >
               <Plus size={15} />
               <span>Find Prospects</span>
             </Link>
             <Link
               to="/app/reports"
-              className="inline-flex items-center gap-2 bg-white hover:bg-gray-50 text-gray-700 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl border border-gray-200 shadow-2xs transition-colors"
+              className="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl border border-slate-200/90 shadow-2xs transition-colors"
             >
               <span>View ROI Reports</span>
               <ArrowRight size={13} />

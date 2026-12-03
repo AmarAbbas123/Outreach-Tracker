@@ -235,13 +235,13 @@ export default function Reports() {
       {/* ─── Header & Global Filter Bar ─────────────────────────────────────── */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-gray-800 tracking-tight flex items-center gap-2">
-            <span>Outreach & ROI Reports</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium border border-indigo-200">
+          <h2 className="text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
+            <span>Outreach &amp; ROI Reports</span>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium border border-indigo-200/70">
               Live Analytics
             </span>
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Monitor response funnels, live backlink throughput, and cost-per-link metrics.
           </p>
         </div>
@@ -256,7 +256,7 @@ export default function Reports() {
                 setLocalClientFilter(e.target.value)
                 setCampaignFilter('all')
               }}
-              className="px-3 py-1.5 text-xs border border-gray-200 rounded-xl bg-white font-medium focus:ring-2 focus:ring-indigo-500 shadow-2xs"
+              className="px-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-white font-medium focus:ring-2 focus:ring-indigo-500 shadow-2xs text-slate-700"
             >
               <option value="">All Clients</option>
               {clients.map((c) => (
@@ -271,7 +271,7 @@ export default function Reports() {
           <select
             value={campaignFilter}
             onChange={(e) => setCampaignFilter(e.target.value)}
-            className="px-3 py-1.5 text-xs border border-gray-200 rounded-xl bg-white font-medium focus:ring-2 focus:ring-indigo-500 shadow-2xs max-w-[170px] truncate"
+            className="px-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-white font-medium focus:ring-2 focus:ring-indigo-500 shadow-2xs max-w-[170px] truncate text-slate-700"
           >
             <option value="all">All Campaigns</option>
             {availableCampaigns.map((c) => (
@@ -282,15 +282,15 @@ export default function Reports() {
           </select>
 
           {/* Date Range Selector */}
-          <div className="flex gap-1 bg-gray-100 p-1 rounded-xl border border-gray-200/80 overflow-x-auto no-scrollbar shrink-0">
+          <div className="flex gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 overflow-x-auto no-scrollbar shrink-0">
             {ranges.map(({ key, label }) => (
               <button
                 key={key}
                 onClick={() => setRange(key)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   range === key
-                    ? 'bg-white text-gray-900 shadow-2xs'
-                    : 'text-gray-500 hover:text-gray-900'
+                    ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/60'
+                    : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 {label}
@@ -302,9 +302,9 @@ export default function Reports() {
           <div className="relative">
             <button
               onClick={() => setExportMenuOpen((o) => !o)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 text-gray-700 text-xs font-semibold rounded-xl hover:bg-gray-50 shadow-2xs transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl shadow-2xs transition-colors shrink-0 cursor-pointer"
             >
-              <Download size={13} className="text-indigo-600" />
+              <Download size={13} />
               <span>Export CSV</span>
             </button>
 

@@ -207,22 +207,22 @@ export default function Tasks() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
-            <span>Tasks & Follow-ups</span>
+          <h2 className="text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
+            <span>Tasks &amp; Follow-ups</span>
             {counts.urgentTotal > 0 && (
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold border border-rose-200">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 font-medium border border-rose-200">
                 {counts.urgentTotal} due now
               </span>
             )}
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Your daily action list. Auto-scheduled follow-ups and manual to-dos so no lead goes cold.
           </p>
         </div>
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-sm shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl transition-all shadow-xs shrink-0 cursor-pointer"
         >
           <Plus size={15} /> Add Task
         </button>
@@ -277,15 +277,15 @@ export default function Tasks() {
       )}
 
       {/* Tabs with Live Count Badges */}
-      <div className="flex items-center gap-1.5 bg-gray-100/80 p-1 rounded-2xl w-full sm:w-fit overflow-x-auto no-scrollbar border border-gray-200/60 shrink-0">
+      <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl w-full sm:w-fit overflow-x-auto no-scrollbar border border-slate-200/70 shrink-0">
         {tabs.map(({ key, label, count }) => (
           <button
             key={key}
             onClick={() => setFilter(key)}
-            className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all shrink-0 cursor-pointer ${
               filter === key
-                ? 'bg-white text-gray-900 shadow-xs'
-                : 'text-gray-500 hover:text-gray-800 hover:bg-gray-200/50'
+                ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/60'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             {key === 'overdue' && count > 0 && (

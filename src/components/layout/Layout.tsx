@@ -60,7 +60,7 @@ export default function Layout() {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex flex-col flex-1 overflow-hidden min-w-0">
+      <div className="flex flex-col flex-1 overflow-hidden min-w-0 bg-slate-50/60 relative">
         <Topbar
           mobileMenuOpen={mobileMenuOpen}
           onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}

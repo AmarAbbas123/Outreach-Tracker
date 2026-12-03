@@ -248,13 +248,13 @@ export default function Pipeline() {
       {/* Top Header & Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
         <div>
-          <h2 className="text-xl font-semibold text-gray-800 tracking-tight flex items-center gap-2">
+          <h2 className="text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
             <span>Pipeline Board</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium border border-indigo-200">
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium border border-indigo-200/70">
               {filteredProspects.length} prospects
             </span>
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Drag prospects through 9 pipeline stages from discovery to live backlink.
           </p>
         </div>
@@ -265,7 +265,7 @@ export default function Pipeline() {
             <select
               value={campaignFilter}
               onChange={(e) => setCampaignFilter(e.target.value)}
-              className="px-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white font-medium shadow-xs"
+              className="px-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white font-medium shadow-2xs text-slate-700"
             >
               <option value="all">All Campaigns</option>
               {availableCampaigns.map((c) => (
@@ -278,22 +278,22 @@ export default function Pipeline() {
 
           {/* Search Bar */}
           <div className="relative flex-1 min-w-[140px] sm:w-56">
-            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder="Search domain or contact…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white shadow-xs"
+              className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white shadow-2xs"
             />
           </div>
 
           {/* View Toggle (Kanban vs Table) */}
-          <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg border border-gray-200">
+          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70">
             <button
               onClick={() => setView('kanban')}
-              className={`p-1.5 rounded-md transition-all ${
-                view === 'kanban' ? 'bg-white shadow-xs text-indigo-600 font-medium' : 'text-gray-500 hover:text-gray-900'
+              className={`p-1.5 rounded-lg transition-all ${
+                view === 'kanban' ? 'bg-white shadow-2xs ring-1 ring-slate-200/60 text-indigo-600 font-medium' : 'text-slate-500 hover:text-slate-900'
               }`}
               title="Kanban Board View"
             >
@@ -301,8 +301,8 @@ export default function Pipeline() {
             </button>
             <button
               onClick={() => setView('table')}
-              className={`p-1.5 rounded-md transition-all ${
-                view === 'table' ? 'bg-white shadow-xs text-indigo-600 font-medium' : 'text-gray-500 hover:text-gray-900'
+              className={`p-1.5 rounded-lg transition-all ${
+                view === 'table' ? 'bg-white shadow-2xs ring-1 ring-slate-200/60 text-indigo-600 font-medium' : 'text-slate-500 hover:text-slate-900'
               }`}
               title="Table List View"
             >
@@ -313,7 +313,7 @@ export default function Pipeline() {
           {/* Add Prospect Button */}
           <button
             onClick={() => setShowAddProspectModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 shadow-xs transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-xs font-medium shadow-xs transition-colors shrink-0 cursor-pointer"
           >
             <Plus size={14} /> Add Prospect
           </button>

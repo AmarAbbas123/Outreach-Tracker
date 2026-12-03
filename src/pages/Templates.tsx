@@ -178,14 +178,14 @@ export default function Templates() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900 tracking-tight">Email Templates</h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Email Templates</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Write high-converting outreach copy once, personalise with dynamic variables, and track reply rates.
           </p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-sm shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl transition-all shadow-xs shrink-0 cursor-pointer"
         >
           <Plus size={15} /> New Template
         </button>

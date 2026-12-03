@@ -129,18 +129,18 @@ export default function DataCleaningWorkspace({
       {!activeDataset ? (
         // ── View 1: Datasets List ──
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-4 flex-wrap bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+          <div className="flex items-center justify-between gap-4 flex-wrap bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
             <div>
-              <h3 className="text-base font-bold text-gray-900">Data Cleaning Workspaces</h3>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <h3 className="text-base font-semibold text-slate-900">Data Cleaning Workspaces</h3>
+              <p className="text-xs text-slate-500 mt-0.5">
                 Upload raw scraped lists, CSVs, or Excel files without any template. Clean with AI and one-click tools before pushing to outreach.
               </p>
             </div>
             <button
               onClick={() => setShowUploadModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors shadow-sm cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl transition-colors shadow-xs cursor-pointer"
             >
-              <Upload size={15} /> Upload Raw File (No Template)
+              <Upload size={14} /> Upload Raw File (No Template)
             </button>
           </div>
 

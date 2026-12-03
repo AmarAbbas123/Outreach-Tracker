@@ -105,14 +105,14 @@ export default function Clients() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-gray-800 tracking-tight">Clients</h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Clients</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Group your outreach campaigns and prospect databases by customer or target site.
           </p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-all shadow-sm shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl transition-all shadow-xs shrink-0 cursor-pointer"
         >
           <Plus size={15} /> Add Client
         </button>

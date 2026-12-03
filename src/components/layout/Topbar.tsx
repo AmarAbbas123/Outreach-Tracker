@@ -93,7 +93,7 @@ export default function Topbar({ mobileMenuOpen = false, onToggleMobileMenu }: T
 
         {/* Current Module Title */}
         <div className="min-w-0">
-          <h1 className="text-sm sm:text-base font-semibold text-gray-800 tracking-tight truncate">
+          <h1 className="text-sm sm:text-base font-semibold text-slate-900 tracking-tight truncate">
             {title}
           </h1>
         </div>
@@ -105,10 +105,10 @@ export default function Topbar({ mobileMenuOpen = false, onToggleMobileMenu }: T
           <button
             type="button"
             onClick={() => setClientDropdownOpen(!clientDropdownOpen)}
-            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-medium transition-all ${
               selectedClient
                 ? 'bg-indigo-50/90 border-indigo-200 text-indigo-700 hover:bg-indigo-100/70 shadow-2xs'
-                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                : 'bg-slate-50 border-slate-200/90 text-slate-700 hover:bg-slate-100 hover:text-slate-900'
             }`}
             title="Global Client Scope"
           >
@@ -128,7 +128,7 @@ export default function Topbar({ mobileMenuOpen = false, onToggleMobileMenu }: T
           {clientDropdownOpen && (
             <div className="fixed left-3 right-3 top-[68px] sm:absolute sm:left-0 sm:right-auto sm:top-auto sm:mt-2 sm:w-64 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50 animate-in fade-in zoom-in-95">
               <div className="px-3 pb-2 border-b border-slate-100">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                   Filter by Client Scope
                 </div>
                 <div className="relative">
@@ -230,7 +230,7 @@ export default function Topbar({ mobileMenuOpen = false, onToggleMobileMenu }: T
         {/* Quick Add Action Button */}
         <Link
           to="/app/prospects"
-          className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-xl shadow-2xs transition-colors"
+          className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl shadow-2xs transition-colors"
         >
           <Plus size={13} />
           <span>Add Leads</span>
@@ -252,10 +252,10 @@ export default function Topbar({ mobileMenuOpen = false, onToggleMobileMenu }: T
             onClick={() => setDropdownOpen(!dropdownOpen)}
             className="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-xl hover:bg-slate-100 transition-colors"
           >
-            <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white text-xs font-medium flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white text-xs font-medium flex items-center justify-center shrink-0 shadow-2xs">
               {initial}
             </div>
-            <span className="text-xs font-medium text-gray-700 hidden sm:block max-w-[100px] truncate">
+            <span className="text-xs font-medium text-slate-700 hidden sm:block max-w-[100px] truncate">
               {user?.name || 'Account'}
             </span>
             <ChevronDown size={12} className="text-slate-400 hidden sm:block shrink-0" />

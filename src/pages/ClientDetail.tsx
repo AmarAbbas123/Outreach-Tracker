@@ -228,27 +228,27 @@ export default function ClientDetail() {
       )}
 
       {/* Client Overview Card */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-start gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center font-semibold text-xl shadow-sm shrink-0">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-semibold text-xl shadow-sm shrink-0">
             {client.name.charAt(0).toUpperCase()}
           </div>
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">{client.name}</h2>
+              <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">{client.name}</h2>
               {client.isArchived && (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600 border border-gray-200">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
                   Archived
                 </span>
               )}
               {client.niche && (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200/70">
                   {client.niche}
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-4 text-xs text-gray-500 mt-2 flex-wrap">
+            <div className="flex items-center gap-4 text-xs text-slate-500 mt-2 flex-wrap">
               {client.domain ? (
                 <a
                   href={`https://${client.domain}`}
@@ -261,7 +261,7 @@ export default function ClientDetail() {
                   <ExternalLink size={11} />
                 </a>
               ) : (
-                <span className="text-gray-400 italic">No domain provided</span>
+                <span className="text-slate-400 italic">No domain provided</span>
               )}
               <span>•</span>
               <span>Added on {new Date(client.createdAt).toLocaleDateString()}</span>
@@ -271,7 +271,7 @@ export default function ClientDetail() {
 
         <Link
           to={`/app/campaigns`}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-700 shadow-sm transition-all shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-xs font-medium shadow-xs transition-all shrink-0"
         >
           <Plus size={14} /> New Campaign for Client
         </Link>

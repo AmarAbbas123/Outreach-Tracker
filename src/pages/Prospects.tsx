@@ -286,35 +286,35 @@ export default function Prospects() {
   return (
     <div className="space-y-5 pb-12">
       {/* Workspace Tabs Header */}
-      <div className="flex items-center justify-between gap-4 flex-wrap border-b border-gray-200 pb-4">
+      <div className="flex items-center justify-between gap-4 flex-wrap border-b border-slate-200/80 pb-4">
         <div>
-          <h2 className="text-xl font-semibold text-gray-800 tracking-tight">Prospects</h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Prospects</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Three unified workspaces: discover with web scraping, clean spreadsheets with AI, and manage verified outreach.
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 bg-gray-100/90 rounded-xl border border-gray-200 overflow-x-auto max-w-full shrink-0">
+        <div className="flex items-center gap-1 p-1 bg-slate-100/90 rounded-xl border border-slate-200/70 overflow-x-auto max-w-full shrink-0">
           <button
             onClick={() => setActiveTab('database')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               activeTab === 'database'
-                ? 'bg-white text-gray-900 shadow-2xs'
-                : 'text-gray-600 hover:text-gray-900'
+                ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/60'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <Database size={13} className={activeTab === 'database' ? 'text-indigo-600' : ''} />
             Outreach Database
-            <span className="px-1.5 py-0.2 bg-gray-200 text-gray-700 rounded-full text-[10px]">
+            <span className="px-1.5 py-0.2 bg-slate-100 text-slate-700 border border-slate-200/60 rounded-full text-[10px]">
               {total}
             </span>
           </button>
           <button
             onClick={() => setActiveTab('cleaning')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               activeTab === 'cleaning'
-                ? 'bg-white text-indigo-700 shadow-2xs'
-                : 'text-gray-600 hover:text-indigo-600'
+                ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/60'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <Sparkles size={13} className="text-indigo-600" />
@@ -322,10 +322,10 @@ export default function Prospects() {
           </button>
           <button
             onClick={() => setActiveTab('scraper')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               activeTab === 'scraper'
-                ? 'bg-white text-indigo-700 shadow-2xs'
-                : 'text-gray-600 hover:text-indigo-600'
+                ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/60'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <Globe size={13} className="text-indigo-600" />
@@ -356,28 +356,28 @@ export default function Prospects() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
-              <h3 className="text-base font-semibold text-gray-900">Outreach Database</h3>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <h3 className="text-base font-semibold text-slate-900">Outreach Database</h3>
+              <p className="text-xs text-slate-500 mt-0.5">
                 Strictly validated prospect list used for outreach campaigns, emails, and won links.
               </p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 onClick={handleDownloadFixedTemplate}
-                className="flex items-center gap-1.5 px-3 py-2 border border-gray-300 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-50 transition-colors shadow-2xs cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-2 border border-slate-200/90 bg-white text-slate-700 text-xs font-medium rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
                 title="Download CSV template for strict import"
               >
                 <Download size={14} /> Download Template
               </button>
               <button
                 onClick={() => setShowImportModal(true)}
-                className="flex items-center gap-1.5 px-3 py-2 border border-gray-300 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-50 transition-colors shadow-2xs cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-2 border border-slate-200/90 bg-white text-slate-700 text-xs font-medium rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
               >
                 <Upload size={14} /> Import CSV
               </button>
               <button
                 onClick={() => setShowAddModal(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 transition-colors shadow-2xs cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl transition-colors shadow-xs cursor-pointer"
               >
                 <Plus size={15} /> Add Prospect
               </button>

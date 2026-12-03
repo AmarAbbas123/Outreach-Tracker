@@ -357,41 +357,41 @@ export default function CampaignDetail() {
       )}
 
       {/* Campaign Header Overview Card */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-start gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center font-semibold text-xl shadow-sm shrink-0">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-semibold text-xl shadow-sm shrink-0">
             <Target size={26} />
           </div>
 
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">{campaign.name}</h2>
+              <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">{campaign.name}</h2>
               <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium border uppercase tracking-wider ${statusColors[campaign.status]}`}>
                 {campaign.status}
               </span>
-              <span className="text-xs px-2.5 py-0.5 rounded-md bg-gray-100 text-gray-700 font-medium">
+              <span className="text-xs px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">
                 {typeLabels[campaign.type] || campaign.type}
               </span>
             </div>
 
-            <div className="flex items-center gap-4 text-xs text-gray-500 mt-2 flex-wrap">
+            <div className="flex items-center gap-4 text-xs text-slate-500 mt-2 flex-wrap">
               {campaign.client ? (
                 <Link
                   to={`/app/clients/${campaign.client._id}`}
-                  className="inline-flex items-center gap-1.5 text-indigo-600 font-semibold hover:underline"
+                  className="inline-flex items-center gap-1.5 text-indigo-600 font-medium hover:underline"
                 >
                   <Briefcase size={13} />
                   <span>{campaign.client.name}</span>
                   {campaign.client.domain && <span>({campaign.client.domain})</span>}
                 </Link>
               ) : (
-                <span className="text-gray-400 italic">No Client Attached</span>
+                <span className="text-slate-400 italic">No Client Attached</span>
               )}
 
               {campaign.startDate && (
                 <>
                   <span>•</span>
-                  <span className="inline-flex items-center gap-1 text-gray-500">
+                  <span className="inline-flex items-center gap-1 text-slate-500">
                     <Calendar size={13} />
                     {new Date(campaign.startDate).toLocaleDateString()}
                     {campaign.endDate ? ` - ${new Date(campaign.endDate).toLocaleDateString()}` : ''}
@@ -405,13 +405,13 @@ export default function CampaignDetail() {
         <div className="flex items-center gap-2 flex-wrap shrink-0">
           <button
             onClick={() => setShowAddProspectModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold hover:bg-indigo-100 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-xs font-medium hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
           >
-            <Plus size={14} /> Add Prospect
+            <Plus size={14} className="text-indigo-600" /> Add Prospect
           </button>
           <button
             onClick={() => setShowAddLinkModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition-colors shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-xs font-medium transition-colors shadow-xs cursor-pointer"
           >
             <Award size={14} /> Log Won Link
           </button>

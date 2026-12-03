@@ -233,13 +233,13 @@ export default function Settings() {
       {/* ─── Header ──────────────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-gray-800 tracking-tight flex items-center gap-2">
-            <span>Settings & Preferences</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium border border-indigo-200">
+          <h2 className="text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
+            <span>Settings &amp; Preferences</span>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium border border-indigo-200/70">
               Workspace Settings
             </span>
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Manage your personal profile, email signature, outreach defaults, API keys, and workspace controls.
           </p>
         </div>
@@ -402,7 +402,7 @@ export default function Settings() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-xl shadow-2xs transition-colors disabled:opacity-60"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl shadow-2xs transition-colors disabled:opacity-60 cursor-pointer"
                   >
                     <Save size={13} />
                     <span>{saving ? 'Saving...' : 'Save Profile Changes'}</span>
@@ -492,7 +492,7 @@ export default function Settings() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-xl shadow-2xs transition-colors disabled:opacity-60"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl shadow-2xs transition-colors disabled:opacity-60 cursor-pointer"
                   >
                     <Save size={13} />
                     <span>{saving ? 'Saving...' : 'Save Outreach Defaults'}</span>
@@ -555,7 +555,7 @@ export default function Settings() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-xl shadow-2xs transition-colors disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl shadow-2xs transition-colors disabled:opacity-60 cursor-pointer"
                 >
                   <Lock size={13} />
                   <span>{saving ? 'Updating...' : 'Update Password'}</span>
@@ -751,7 +751,7 @@ export default function Settings() {
                 <div className="pt-2 flex justify-end">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium rounded-xl shadow-2xs transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl shadow-2xs transition-colors cursor-pointer"
                   >
                     <Save size={13} />
                     <span>Save API Keys</span>

@@ -47,22 +47,22 @@ export default function Links() {
   const liveCount = mockLinks.filter((l) => l.status === 'live').length
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 max-w-7xl">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4 flex-wrap">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Won Links</h2>
-          <p className="text-sm text-gray-500 mt-0.5">Every link you've earned — with cost, status, and anchor text.</p>
+          <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Won Backlinks</h2>
+          <p className="text-xs text-slate-500 mt-0.5">Every link you&apos;ve earned — with cost, status, and anchor text.</p>
         </div>
-        <div className="flex items-center gap-2">
-          <button className="flex items-center gap-2 px-3 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors">
-            <Download size={15} /> Export CSV
+        <div className="flex items-center gap-2 flex-wrap">
+          <button className="flex items-center gap-2 px-3.5 py-2 border border-slate-200/90 bg-white text-slate-700 text-xs font-medium rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer">
+            <Download size={14} /> Export CSV
           </button>
           <button
             onClick={() => setShowModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl transition-colors shadow-xs cursor-pointer"
           >
-            <Plus size={16} /> Log Link
+            <Plus size={15} /> Log Link
           </button>
         </div>
       </div>
@@ -74,21 +74,23 @@ export default function Links() {
           { label: 'Live Links', value: liveCount },
           { label: 'Total Cost', value: `$${totalCost.toLocaleString()}` },
         ].map(({ label, value }) => (
-          <div key={label} className="bg-white border border-gray-200/80 rounded-xl p-4 text-center shadow-xs">
-            <p className="text-2xl font-medium text-gray-700 tracking-tight">{value}</p>
-            <p className="text-xs text-gray-400 mt-0.5">{label}</p>
+          <div key={label} className="bg-white border border-slate-200/80 rounded-2xl p-4 text-center shadow-2xs">
+            <p className="text-2xl font-medium text-slate-900 tracking-tight">{value}</p>
+            <p className="text-xs text-slate-400 mt-0.5">{label}</p>
           </div>
         ))}
       </div>
 
       {/* Filter */}
-      <div className="flex gap-1 bg-gray-100 rounded-xl p-1 w-full sm:w-fit overflow-x-auto no-scrollbar">
+      <div className="flex gap-1 bg-slate-100/90 border border-slate-200/70 rounded-xl p-1 w-full sm:w-fit overflow-x-auto no-scrollbar">
         {(['all', 'live', 'pending', 'lost'] as const).map((s) => (
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize ${
-              statusFilter === s ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+            className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors capitalize cursor-pointer ${
+              statusFilter === s
+                ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/60'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             {s === 'all' ? 'All' : s.charAt(0).toUpperCase() + s.slice(1)}
@@ -98,17 +100,17 @@ export default function Links() {
 
       {/* Link list */}
       {filtered.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-          <div className="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center mx-auto mb-4">
-            <Link2 className="text-green-600" size={22} />
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center shadow-2xs">
+          <div className="w-12 h-12 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <Link2 className="text-emerald-600" size={22} />
           </div>
-          <h3 className="text-sm font-semibold text-gray-900 mb-1">No links logged yet</h3>
-          <p className="text-sm text-gray-500 mb-5 max-w-xs mx-auto">
-            Log won links manually here, or they'll be created automatically when you move a prospect to Link Live in the pipeline.
+          <h3 className="text-sm font-semibold text-slate-900 mb-1">No links logged yet</h3>
+          <p className="text-xs text-slate-500 mb-5 max-w-xs mx-auto leading-relaxed">
+            Log won links manually here, or they&apos;ll be created automatically when you move a prospect to Link Live in the pipeline.
           </p>
           <button
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl transition-colors shadow-xs cursor-pointer"
           >
             <Plus size={15} /> Log Link
           </button>
