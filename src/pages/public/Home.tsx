@@ -19,21 +19,21 @@ export default function Home() {
   return (
     <div className="bg-white text-slate-800 selection:bg-indigo-500 selection:text-white">
       {/* ─── Hero Section ──────────────────────────────────────────────────────── */}
-      <section className="relative pt-16 pb-16 md:pt-24 md:pb-20 overflow-hidden">
+      <section className="relative pt-10 pb-12 sm:pt-16 sm:pb-16 md:pt-24 md:pb-20 overflow-hidden">
         {/* Soft background ambient glow */}
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-indigo-100/60 via-purple-50/40 to-transparent blur-[100px] -z-10" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[700px] h-[350px] bg-gradient-to-b from-indigo-100/60 via-purple-50/40 to-transparent blur-[100px] -z-10" />
         </div>
 
         <div className="container mx-auto px-4 sm:px-6 max-w-5xl text-center">
           {/* Eyebrow badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50/90 border border-indigo-200/60 text-indigo-700 text-xs font-medium mb-6">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-            <span>OutreachTracker 2.0 • Autonomous Link Acquisition</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-indigo-50/90 border border-indigo-200/60 text-indigo-700 text-[11px] sm:text-xs font-medium mb-5 sm:mb-6 max-w-full">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+            <span className="truncate">OutreachTracker 2.0 • Autonomous Link Acquisition</span>
           </div>
 
           {/* Headline */}
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold text-gray-900 tracking-tight leading-[1.15] mb-5">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold text-gray-900 tracking-tight leading-[1.15] mb-4 sm:mb-5">
             Smart link building & outreach,{' '}
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600">
               simplified.
@@ -41,12 +41,12 @@ export default function Home() {
           </h1>
 
           {/* Subtitle */}
-          <p className="text-base sm:text-lg text-gray-600 font-normal leading-relaxed max-w-2xl mx-auto mb-8">
+          <p className="text-sm sm:text-lg text-gray-600 font-normal leading-relaxed max-w-2xl mx-auto mb-7 sm:mb-8">
             Discover verified editorial contacts, clean messy lead lists with natural language AI, and manage high-conversion backlink pipelines without bloated spreadsheets.
           </p>
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-10">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-3.5 mb-8 sm:mb-10">
             <Link
               to="/signup"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-7 py-3 rounded-xl font-medium text-sm shadow-2xs transition-colors"
@@ -63,7 +63,7 @@ export default function Home() {
           </div>
 
           {/* Mini benefits pills */}
-          <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-gray-500 font-normal">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-xs text-gray-500 font-normal">
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
               <span>No credit card required</span>
@@ -81,23 +81,23 @@ export default function Home() {
       </section>
 
       {/* ─── Clean Interactive Product Preview ─────────────────────────────────── */}
-      <section className="pb-20 container mx-auto px-4 sm:px-6 max-w-5xl">
+      <section className="pb-14 sm:pb-20 container mx-auto px-4 sm:px-6 max-w-5xl">
         <div className="rounded-2xl bg-white border border-gray-200/90 shadow-sm overflow-hidden">
           {/* Top Bar Switcher */}
-          <div className="bg-gray-50/80 px-4 py-3 border-b border-gray-200/80 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5">
+          <div className="bg-gray-50/80 px-3 sm:px-4 py-3 border-b border-gray-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+            <div className="hidden sm:flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-              <span className="ml-2 text-xs text-gray-400 font-mono hidden sm:inline">
+              <span className="ml-2 text-xs text-gray-400 font-mono hidden md:inline">
                 outreachtracker.io/app
               </span>
             </div>
 
-            <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-gray-200/80 shadow-2xs">
+            <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-gray-200/80 shadow-2xs overflow-x-auto no-scrollbar w-full sm:w-auto">
               <button
                 onClick={() => setActiveTab('pipeline')}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                className={`flex-1 sm:flex-initial whitespace-nowrap px-3 py-1.5 sm:py-1 rounded-lg text-xs font-medium transition-colors ${
                   activeTab === 'pipeline'
                     ? 'bg-indigo-50 text-indigo-700'
                     : 'text-gray-500 hover:text-gray-800'
@@ -107,7 +107,7 @@ export default function Home() {
               </button>
               <button
                 onClick={() => setActiveTab('scraper')}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                className={`flex-1 sm:flex-initial whitespace-nowrap px-3 py-1.5 sm:py-1 rounded-lg text-xs font-medium transition-colors ${
                   activeTab === 'scraper'
                     ? 'bg-indigo-50 text-indigo-700'
                     : 'text-gray-500 hover:text-gray-800'
@@ -117,7 +117,7 @@ export default function Home() {
               </button>
               <button
                 onClick={() => setActiveTab('cleaner')}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                className={`flex-1 sm:flex-initial whitespace-nowrap px-3 py-1.5 sm:py-1 rounded-lg text-xs font-medium transition-colors ${
                   activeTab === 'cleaner'
                     ? 'bg-indigo-50 text-indigo-700'
                     : 'text-gray-500 hover:text-gray-800'
@@ -129,7 +129,7 @@ export default function Home() {
           </div>
 
           {/* Interactive Preview Content */}
-          <div className="p-5 sm:p-6 bg-white min-h-[280px]">
+          <div className="p-4 sm:p-6 bg-white min-h-[240px] sm:min-h-[280px]">
             {activeTab === 'pipeline' && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 {/* Column 1 */}
@@ -193,20 +193,20 @@ export default function Home() {
 
             {activeTab === 'scraper' && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-200 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-gray-50 border border-gray-200 text-xs">
                   <span className="text-gray-600 font-mono">Domain: cloudscale.io</span>
                   <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-medium text-[11px]">
                     4 Editorial Contacts Found
                   </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div className="p-3 bg-white rounded-xl border border-gray-200/80 shadow-2xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div className="p-3 bg-white rounded-xl border border-gray-200/80 shadow-2xs min-w-0">
                     <p className="font-medium text-gray-800">Sarah Jenkins</p>
-                    <p className="text-gray-400 text-[11px]">Head of Content • sarah@cloudscale.io</p>
+                    <p className="text-gray-400 text-[11px] truncate">Head of Content • sarah@cloudscale.io</p>
                   </div>
-                  <div className="p-3 bg-white rounded-xl border border-gray-200/80 shadow-2xs">
+                  <div className="p-3 bg-white rounded-xl border border-gray-200/80 shadow-2xs min-w-0">
                     <p className="font-medium text-gray-800">Marcus Cole</p>
-                    <p className="text-gray-400 text-[11px]">Editor-in-Chief • marcus@cloudscale.io</p>
+                    <p className="text-gray-400 text-[11px] truncate">Editor-in-Chief • marcus@cloudscale.io</p>
                   </div>
                 </div>
               </div>
@@ -214,20 +214,20 @@ export default function Home() {
 
             {activeTab === 'cleaner' && (
               <div className="space-y-3 text-xs">
-                <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 text-indigo-800 flex items-center justify-between">
-                  <span>Prompt: "Clean names, capitalize properly, and remove generic info@ emails"</span>
-                  <span className="text-[10px] bg-white px-2 py-0.5 rounded font-mono border border-indigo-200">
+                <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 text-indigo-800 flex flex-wrap items-center justify-between gap-2">
+                  <span className="min-w-0">Prompt: "Clean names, capitalize properly, and remove generic info@ emails"</span>
+                  <span className="text-[10px] bg-white px-2 py-0.5 rounded font-mono border border-indigo-200 shrink-0">
                     Done
                   </span>
                 </div>
-                <div className="p-3 bg-white rounded-xl border border-gray-200/80 shadow-2xs font-mono text-[11px] text-gray-600 space-y-1">
-                  <div className="flex justify-between">
-                    <span>JOHN DOE → John Doe</span>
-                    <span className="text-emerald-600">Formatted</span>
+                <div className="p-3 bg-white rounded-xl border border-gray-200/80 shadow-2xs font-mono text-[11px] text-gray-600 space-y-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2">
+                    <span className="break-all sm:break-normal">JOHN DOE → John Doe</span>
+                    <span className="text-emerald-600 shrink-0">Formatted</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>HTTPS://TECHCO.COM/BLOG → techco.com</span>
-                    <span className="text-emerald-600">Cleaned Domain</span>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2">
+                    <span className="break-all sm:break-normal">HTTPS://TECHCO.COM/BLOG → techco.com</span>
+                    <span className="text-emerald-600 shrink-0">Cleaned Domain</span>
                   </div>
                 </div>
               </div>

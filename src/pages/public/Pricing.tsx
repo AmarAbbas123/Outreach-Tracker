@@ -93,7 +93,7 @@ export default function Pricing() {
   return (
     <div className="bg-white text-gray-800">
       {/* ─── Hero Section ────────────────────────────────────────────────────── */}
-      <section className="pt-16 pb-10 sm:pt-20 sm:pb-14 text-center">
+      <section className="pt-10 pb-8 sm:pt-20 sm:pb-14 text-center">
         <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
           <span className="inline-block text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200/60 px-3 py-1 rounded-full mb-4">
             Pricing Plans
@@ -101,12 +101,12 @@ export default function Pricing() {
           <h1 className="text-3xl sm:text-5xl font-semibold text-gray-900 tracking-tight leading-tight mb-4">
             Simple, transparent pricing
           </h1>
-          <p className="text-base sm:text-lg text-gray-600 max-w-xl mx-auto mb-8">
+          <p className="text-sm sm:text-lg text-gray-600 max-w-xl mx-auto mb-7 sm:mb-8">
             Start for free. Scale your outreach as your client campaigns grow.
           </p>
 
           {/* Billing Interval Switcher */}
-          <div className="inline-flex items-center gap-2 bg-gray-100 p-1 rounded-xl">
+          <div className="inline-flex flex-wrap items-center justify-center gap-1 sm:gap-2 bg-gray-100 p-1 rounded-xl max-w-full">
             <button
               onClick={() => setAnnual(false)}
               className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
@@ -131,9 +131,9 @@ export default function Pricing() {
       </section>
 
       {/* ─── Pricing Tiers ───────────────────────────────────────────────────── */}
-      <section className="pb-20">
+      <section className="pb-14 sm:pb-20">
         <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-5 lg:gap-6 items-stretch">
             {tiers.map((tier) => (
               <div
                 key={tier.name}
@@ -144,7 +144,7 @@ export default function Pricing() {
                 }`}
               >
                 {tier.badge && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-[11px] font-medium px-3 py-0.5 rounded-full shadow-2xs">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-[11px] font-medium px-3 py-0.5 rounded-full shadow-2xs whitespace-nowrap">
                     {tier.badge}
                   </span>
                 )}
@@ -162,8 +162,8 @@ export default function Pricing() {
 
                   <ul className="space-y-2.5 mb-8 text-xs text-gray-600">
                     {tier.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                      <li key={f} className="flex items-start gap-2">
+                        <Check className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
                         <span>{f}</span>
                       </li>
                     ))}

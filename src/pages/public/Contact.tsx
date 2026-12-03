@@ -23,7 +23,7 @@ export default function Contact() {
   return (
     <div className="bg-white text-gray-800">
       {/* ─── Hero Section ────────────────────────────────────────────────────── */}
-      <section className="pt-16 pb-10 sm:pt-20 sm:pb-14 text-center">
+      <section className="pt-10 pb-8 sm:pt-20 sm:pb-14 text-center">
         <div className="container mx-auto px-4 sm:px-6 max-w-3xl">
           <span className="inline-block text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200/60 px-3 py-1 rounded-full mb-4">
             Contact Support & Sales
@@ -31,41 +31,41 @@ export default function Contact() {
           <h1 className="text-3xl sm:text-5xl font-semibold text-gray-900 tracking-tight leading-tight mb-4">
             We are here to help
           </h1>
-          <p className="text-base sm:text-lg text-gray-600 max-w-lg mx-auto">
+          <p className="text-sm sm:text-lg text-gray-600 max-w-lg mx-auto">
             Have questions about scraper recipes, agency plans, or account setup? We respond promptly.
           </p>
 
           {/* Quick Contact Links */}
-          <div className="flex flex-wrap items-center justify-center gap-4 mt-6 text-xs text-gray-600">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 mt-6 text-xs text-gray-600">
             <a
               href="mailto:support@outreachtracker.io"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gray-50 border border-gray-200 hover:border-indigo-300 hover:text-indigo-600 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gray-50 border border-gray-200 hover:border-indigo-300 hover:text-indigo-600 transition-colors max-w-full"
             >
-              <Mail size={13} className="text-indigo-600" />
-              <span>support@outreachtracker.io</span>
+              <Mail size={13} className="text-indigo-600 shrink-0" />
+              <span className="truncate">support@outreachtracker.io</span>
             </a>
             <a
               href="mailto:sales@outreachtracker.io"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gray-50 border border-gray-200 hover:border-indigo-300 hover:text-indigo-600 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gray-50 border border-gray-200 hover:border-indigo-300 hover:text-indigo-600 transition-colors max-w-full"
             >
-              <MessageSquare size={13} className="text-indigo-600" />
-              <span>sales@outreachtracker.io</span>
+              <MessageSquare size={13} className="text-indigo-600 shrink-0" />
+              <span className="truncate">sales@outreachtracker.io</span>
             </a>
           </div>
         </div>
       </section>
 
       {/* ─── Contact Form ────────────────────────────────────────────────────── */}
-      <section className="pb-24">
+      <section className="pb-14 sm:pb-24">
         <div className="container mx-auto px-4 sm:px-6 max-w-xl">
-          <div className="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200/80 shadow-2xs">
+          <div className="bg-white p-5 sm:p-8 rounded-2xl border border-gray-200/80 shadow-2xs">
             {submitted ? (
-              <div className="p-8 rounded-xl bg-emerald-50/70 border border-emerald-200 text-center space-y-3 animate-in fade-in">
+              <div className="p-6 sm:p-8 rounded-xl bg-emerald-50/70 border border-emerald-200 text-center space-y-3 animate-in fade-in">
                 <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-2xs">
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
                 <h3 className="text-base font-semibold text-emerald-900">Message Received!</h3>
-                <p className="text-xs text-emerald-800 leading-relaxed max-w-sm mx-auto">
+                <p className="text-xs text-emerald-800 leading-relaxed max-w-sm mx-auto break-words">
                   Thank you, <strong>{formData.name || 'there'}</strong>. We have received your message and an outreach specialist will reply to <strong>{formData.email}</strong> shortly.
                 </p>
                 <div className="pt-2">
@@ -87,7 +87,7 @@ export default function Contact() {
                   <label className="block text-xs font-medium text-gray-700 mb-2">
                     Inquiry Topic
                   </label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {[
                       { id: 'sales', label: 'Sales / Agency' },
                       { id: 'support', label: 'Tech Support' },
