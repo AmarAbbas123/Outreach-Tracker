@@ -16,36 +16,37 @@ const columns: FooterColumn[] = [
   {
     heading: 'Product',
     links: [
-      { label: 'Lead Finder', href: '/features', badge: 'AI 2.0' },
-      { label: 'Data Cleaning', href: '/features' },
-      { label: 'Pipeline CRM', href: '/features' },
+      { label: 'Features', href: '/features' },
+      { label: 'Solutions', href: '/solutions' },
       { label: 'Pricing', href: '/pricing' },
+      { label: 'Changelog', href: '/changelog', badge: 'v2.4' },
+    ],
+  },
+  {
+    heading: 'Solutions',
+    links: [
+      { label: 'SEO Agencies', href: '/solutions' },
+      { label: 'SaaS Growth Teams', href: '/solutions' },
+      { label: 'Link Builders', href: '/solutions' },
+      { label: 'Digital PR', href: '/solutions' },
+    ],
+  },
+  {
+    heading: 'Resources',
+    links: [
+      { label: 'Outreach Playbooks', href: '/resources' },
+      { label: 'Email Blueprints', href: '/resources' },
+      { label: 'Security & Trust', href: '/security' },
+      { label: 'Contact Support', href: '/contact' },
     ],
   },
   {
     heading: 'Company',
     links: [
       { label: 'About Us', href: '/about' },
-      { label: 'Contact', href: '/contact' },
       { label: 'Careers', href: '/about', badge: 'Hiring' },
-      { label: 'Security', href: '/about' },
-    ],
-  },
-  {
-    heading: 'Resources',
-    links: [
-      { label: 'Outreach Guide', href: '/features' },
-      { label: 'Polite Crawling', href: '/about' },
-      { label: 'API Access', href: '/pricing' },
-      { label: 'Help Center', href: '/contact' },
-    ],
-  },
-  {
-    heading: 'Legal',
-    links: [
-      { label: 'Privacy Policy', href: '/about' },
-      { label: 'Terms of Service', href: '/about' },
-      { label: 'Robots.txt Policy', href: '/about' },
+      { label: 'Privacy & Data', href: '/security' },
+      { label: 'Crawling Policy', href: '/security' },
     ],
   },
 ]

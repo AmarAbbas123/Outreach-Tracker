@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, ArrowRight, ChevronDown, ChevronUp, Sparkles } from 'lucide-react'
+import { Check, ArrowRight, ChevronDown, ChevronUp, Sparkles, Building2 } from 'lucide-react'
 
 interface PricingTier {
   name: string
@@ -67,6 +67,16 @@ const tiers: PricingTier[] = [
   },
 ]
 
+const planMatrix = [
+  { feature: 'Active Campaigns', starter: '1', pro: 'Unlimited', agency: 'Unlimited' },
+  { feature: 'Prospect Database & Named Lists', starter: '50 prospects', pro: 'Unlimited', agency: 'Unlimited' },
+  { feature: 'AI Data Cleaning Rows / mo', starter: '250 rows', pro: '15,000 rows', agency: 'Unlimited' },
+  { feature: 'Autonomous Lead Finder Runs', starter: '10 / mo', pro: '500 / mo', agency: '2,500 / mo' },
+  { feature: 'Multi-Client Isolated Scopes', starter: '1 client', pro: '3 clients', agency: 'Unlimited' },
+  { feature: 'Team Member Seats', starter: '1 seat', pro: '1 seat', agency: 'Up to 5 seats' },
+  { feature: 'ROI Reports & CSV Export', starter: 'Basic', pro: 'Full', agency: 'Full + Priority' },
+]
+
 const faqs = [
   {
     q: 'Is there a free trial?',
@@ -81,8 +91,16 @@ const faqs = [
     a: 'Annual billing saves 20% across all paid plans ($23/mo for Pro, $63/mo for Agency).',
   },
   {
+    q: 'Can I upload and organize my own prospect CSV lists?',
+    a: 'Yes! Every plan supports uploading custom CSV lists and naming them (such as "Travel Sites" or "SaaS Blogs") for instant one-click filtering.',
+  },
+  {
     q: 'Is my outreach data private?',
     a: 'Yes. Workspaces are fully isolated and secured with JWT authentication, rate limiting, and SSRF protections.',
+  },
+  {
+    q: 'Do you offer custom plans for larger SEO agencies?',
+    a: 'Yes. Agencies needing 10+ seats, higher crawl quotas, or custom onboarding can contact sales for tailored pricing.',
   },
 ]
 
@@ -143,7 +161,7 @@ export default function Pricing() {
 
       {/* ─── Pricing Cards ───────────────────────────────────────────────────── */}
       <section className="pb-16 sm:pb-20 pt-2">
-        <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
+        <div className="container mx-auto px-4 sm:px-6 max-w-5xl space-y-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-5 lg:gap-6 items-stretch">
             {tiers.map((tier) => (
               <div
@@ -197,6 +215,66 @@ export default function Pricing() {
                 </Link>
               </div>
             ))}
+          </div>
+
+          {/* Detailed Feature Comparison Matrix */}
+          <div className="space-y-4">
+            <div className="text-center">
+              <h2 className="text-lg sm:text-xl font-semibold text-slate-900 tracking-tight">
+                Compare plan limits &amp; quotas
+              </h2>
+            </div>
+
+            <div className="rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-2xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs sm:text-[13px]">
+                  <thead>
+                    <tr className="border-b border-slate-200/80 bg-slate-50/80">
+                      <th className="py-3.5 px-4 sm:px-6 font-semibold text-slate-700">Feature</th>
+                      <th className="py-3.5 px-4 font-semibold text-slate-700">Starter</th>
+                      <th className="py-3.5 px-4 font-semibold text-indigo-700">Pro</th>
+                      <th className="py-3.5 px-4 font-semibold text-slate-700">Agency</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {planMatrix.map((row) => (
+                      <tr key={row.feature} className="hover:bg-slate-50/60">
+                        <td className="py-3.5 px-4 sm:px-6 font-medium text-slate-700 whitespace-nowrap">
+                          {row.feature}
+                        </td>
+                        <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap">{row.starter}</td>
+                        <td className="py-3.5 px-4 text-indigo-700 font-medium whitespace-nowrap">{row.pro}</td>
+                        <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">{row.agency}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          {/* Enterprise / Custom Agency Banner */}
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-indigo-600 flex items-center justify-center shrink-0">
+                <Building2 size={18} />
+              </div>
+              <div>
+                <h3 className="text-sm sm:text-base font-semibold text-slate-900">
+                  Managing 20+ client retainers or large link-building teams?
+                </h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  Get custom crawl limits, dedicated onboarding, and volume seat pricing.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/contact"
+              className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-xs font-medium text-slate-800 shadow-2xs transition-colors"
+            >
+              <span>Contact Sales</span>
+              <ArrowRight size={13} />
+            </Link>
           </div>
         </div>
       </section>

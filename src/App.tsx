@@ -3,7 +3,11 @@ import Layout from './components/layout/Layout'
 import PublicLayout from './layouts/PublicLayout'
 import Home from './pages/public/Home'
 import Features from './pages/public/Features'
+import Solutions from './pages/public/Solutions'
 import Pricing from './pages/public/Pricing'
+import Resources from './pages/public/Resources'
+import Changelog from './pages/public/Changelog'
+import Security from './pages/public/Security'
 import About from './pages/public/About'
 import Contact from './pages/public/Contact'
 import Dashboard from './pages/Dashboard'
@@ -34,7 +38,11 @@ export default function App() {
             <Route element={<PublicLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/features" element={<Features />} />
+              <Route path="/solutions" element={<Solutions />} />
               <Route path="/pricing" element={<Pricing />} />
+              <Route path="/resources" element={<Resources />} />
+              <Route path="/changelog" element={<Changelog />} />
+              <Route path="/security" element={<Security />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
             </Route>

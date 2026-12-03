@@ -78,8 +78,14 @@ export default function PublicNavbar() {
             <NavLink to="/features" className={navLinkClass}>
               Features
             </NavLink>
+            <NavLink to="/solutions" className={navLinkClass}>
+              Solutions
+            </NavLink>
             <NavLink to="/pricing" className={navLinkClass}>
               Pricing
+            </NavLink>
+            <NavLink to="/resources" className={navLinkClass}>
+              Resources
             </NavLink>
             <NavLink to="/about" className={navLinkClass}>
               About
@@ -131,8 +137,20 @@ export default function PublicNavbar() {
               <NavLink to="/features" onClick={() => setMobileOpen(false)} className={mobileNavLinkClass}>
                 Features
               </NavLink>
+              <NavLink to="/solutions" onClick={() => setMobileOpen(false)} className={mobileNavLinkClass}>
+                Solutions
+              </NavLink>
               <NavLink to="/pricing" onClick={() => setMobileOpen(false)} className={mobileNavLinkClass}>
                 Pricing
+              </NavLink>
+              <NavLink to="/resources" onClick={() => setMobileOpen(false)} className={mobileNavLinkClass}>
+                Resources &amp; Templates
+              </NavLink>
+              <NavLink to="/changelog" onClick={() => setMobileOpen(false)} className={mobileNavLinkClass}>
+                Changelog
+              </NavLink>
+              <NavLink to="/security" onClick={() => setMobileOpen(false)} className={mobileNavLinkClass}>
+                Security
               </NavLink>
               <NavLink to="/about" onClick={() => setMobileOpen(false)} className={mobileNavLinkClass}>
                 About

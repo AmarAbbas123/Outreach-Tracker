@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Target, ShieldCheck, Zap, ArrowRight, type LucideIcon } from 'lucide-react'
+import { Target, ShieldCheck, Zap, ArrowRight, Users, Sparkles, Briefcase, type LucideIcon } from 'lucide-react'
 
 interface Principle {
   icon: LucideIcon
@@ -36,6 +36,30 @@ const highlights = [
   { value: '1,200+', label: 'Link-building teams' },
   { value: '99.4%', label: 'Contact accuracy' },
   { value: '24/7', label: 'Backlink monitoring' },
+]
+
+const milestones = [
+  {
+    year: '2025',
+    title: 'Started inside a link-building agency',
+    desc: 'Built internally to replace 15+ fragile Google Sheets used to manage client outreach pipelines.',
+  },
+  {
+    year: 'Early 2026',
+    title: 'AI Data Cleaning & Lead Finder',
+    desc: 'Added natural-language spreadsheet cleaning and polite editorial contact discovery.',
+  },
+  {
+    year: 'Late 2026',
+    title: 'OutreachTracker 2.0 Launch',
+    desc: 'Introduced multi-client isolated scopes, named prospect lists, and real-time ROI analytics.',
+  },
+]
+
+const openRoles = [
+  { title: 'Full-Stack TypeScript Engineer', team: 'Core Platform', location: 'Remote' },
+  { title: 'Product Designer (Light SaaS Systems)', team: 'Design', location: 'Remote' },
+  { title: 'Technical SEO & Outreach Specialist', team: 'Customer Success', location: 'Remote' },
 ]
 
 export default function About() {
@@ -78,9 +102,53 @@ export default function About() {
         </div>
       </section>
 
+      {/* ─── Story & Milestones ──────────────────────────────────────────────── */}
+      <section className="py-14 sm:py-16 bg-slate-50/70 border-y border-slate-200/70">
+        <div className="container mx-auto px-4 sm:px-6 max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-5 space-y-4">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-indigo-700 bg-indigo-50 border border-indigo-200/60 px-2.5 py-1 rounded-full">
+              <Sparkles size={12} />
+              Our Story
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
+              Why we built OutreachTracker
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Every outreach team hits the same wall: messy CSVs full of unverified emails, scattered Google Sheets per client, forgotten follow-ups, and no clean way to prove ROI on won backlinks.
+            </p>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              We designed OutreachTracker to combine lead discovery, plain-English data cleaning, named prospect lists, and visual pipeline tracking into one fast workspace.
+            </p>
+          </div>
+
+          <div className="lg:col-span-7 space-y-3">
+            {milestones.map((m) => (
+              <div
+                key={m.year}
+                className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5"
+              >
+                <span className="font-mono text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-lg shrink-0 w-fit">
+                  {m.year}
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-900">{m.title}</h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{m.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ─── Core Principles ─────────────────────────────────────────────────── */}
-      <section className="pb-16 sm:pb-20 pt-2">
-        <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
+      <section className="py-16 sm:py-20">
+        <div className="container mx-auto px-4 sm:px-6 max-w-5xl space-y-8">
+          <div className="text-center max-w-xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight mb-2">
+              Principles that guide our product
+            </h2>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {principles.map(({ icon: Icon, iconStyle, title, description }) => (
               <div
@@ -98,8 +166,59 @@ export default function About() {
         </div>
       </section>
 
+      {/* ─── Careers / Open Roles ────────────────────────────────────────────── */}
+      <section className="py-14 bg-slate-50/70 border-y border-slate-200/70">
+        <div className="container mx-auto px-4 sm:px-6 max-w-4xl space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-indigo-700 bg-indigo-50 border border-indigo-200/60 px-2.5 py-0.5 rounded-full mb-2">
+                <Users size={11} />
+                Careers
+              </span>
+              <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
+                Join our remote team
+              </h2>
+            </div>
+            <Link
+              to="/contact"
+              className="text-xs font-medium text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1"
+            >
+              <span>Send general application</span>
+              <ArrowRight size={13} />
+            </Link>
+          </div>
+
+          <div className="space-y-2.5">
+            {openRoles.map((role) => (
+              <Link
+                key={role.title}
+                to="/contact"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 sm:px-5 rounded-2xl bg-white border border-slate-200/80 hover:border-indigo-200 hover:shadow-2xs transition-all group"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                    <Briefcase size={15} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-slate-900 group-hover:text-indigo-600 transition-colors">
+                      {role.title}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {role.team} • {role.location}
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600">
+                  Apply <ArrowRight size={12} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ─── Framed Light CTA ────────────────────────────────────────────────── */}
-      <section className="pb-16 sm:pb-20 px-4 sm:px-6">
+      <section className="py-16 px-4 sm:px-6">
         <div className="container mx-auto max-w-5xl">
           <div className="rounded-3xl border border-indigo-200/70 bg-gradient-to-br from-indigo-50/80 via-white to-violet-50/60 px-6 py-12 sm:px-12 sm:py-14 text-center space-y-4">
             <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
