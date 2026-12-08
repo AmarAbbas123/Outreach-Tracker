@@ -2,6 +2,8 @@ import Papa from 'papaparse';
 import Prospect from '../models/Prospect.js';
 import Campaign from '../models/Campaign.js';
 import Blacklist from '../models/Blacklist.js';
+import EmailLog from '../models/EmailLog.js';
+import Task from '../models/Task.js';
 import normalizeDomain from '../utils/normalizeDomain.js';
 
 // GET /prospects?campaign=&status=&tag=&country=&listName=&q=&page=1&limit=25
@@ -226,7 +228,11 @@ export const getProspect = async (req, res, next) => {
       _id: req.params.id,
       workspace: req.workspaceId,
     })
-      .populate('campaign', 'name client')
+      .populate({
+        path: 'campaign',
+        select: 'name type targetUrls client',
+        populate: { path: 'client', select: 'name domain' },
+      })
       .populate('statusHistory.changedBy', 'name email')
       .lean();
 
@@ -345,6 +351,11 @@ export const deleteProspect = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Prospect not found.' });
     }
 
+    await Promise.all([
+      EmailLog.deleteMany({ workspace: req.workspaceId, prospect: prospect._id }),
+      Task.deleteMany({ workspace: req.workspaceId, prospect: prospect._id }),
+    ]);
+
     res.json({ success: true, message: 'Prospect deleted.' });
   } catch (err) {
     next(err);
@@ -365,6 +376,10 @@ export const bulkAction = async (req, res, next) => {
 
     if (action === 'delete') {
       const result = await Prospect.deleteMany(filter);
+      await Promise.all([
+        EmailLog.deleteMany({ workspace: workspaceId, prospect: { $in: ids } }),
+        Task.deleteMany({ workspace: workspaceId, prospect: { $in: ids } }),
+      ]);
       return res.json({
         success: true,
         message: `Deleted ${result.deletedCount} prospect(s).`,

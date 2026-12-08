@@ -642,9 +642,13 @@ export default function CampaignDetail() {
           ) : (
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs divide-y divide-gray-100">
               {prospectsList.map((p) => (
-                <div key={p._id} className="p-4 flex items-center justify-between gap-4 hover:bg-gray-50 text-xs">
+                <Link
+                  key={p._id}
+                  to={`/app/prospects/${p._id}`}
+                  className="p-4 flex items-center justify-between gap-4 hover:bg-gray-50 text-xs transition-colors"
+                >
                   <div className="min-w-0">
-                    <p className="font-bold text-gray-900 truncate">{p.domain}</p>
+                    <p className="font-bold text-gray-900 hover:text-indigo-600 truncate">{p.domain}</p>
                     <p className="text-gray-500 text-[11px] truncate">
                       {p.contactName || 'No contact'} {p.contactEmail ? `• ${p.contactEmail}` : ''}
                     </p>
@@ -661,7 +665,7 @@ export default function CampaignDetail() {
                       {p.status}
                     </span>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}

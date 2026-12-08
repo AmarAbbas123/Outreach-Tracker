@@ -9,6 +9,10 @@ import {
   bulkActionSchema,
 } from '../schemas/prospect.schema.js';
 import {
+  markEmailSentSchema,
+  logEmailReplySchema,
+} from '../schemas/email.schema.js';
+import {
   listProspects,
   getProspectLists,
   createProspect,
@@ -19,6 +23,11 @@ import {
   bulkAction,
   importCSV,
 } from '../controllers/prospect.controller.js';
+import {
+  listProspectEmails,
+  markEmailSent,
+  logEmailReply,
+} from '../controllers/email.controller.js';
 import { scrapeSelectedProspects } from '../controllers/scraper.controller.js';
 
 const router = Router();
@@ -52,6 +61,10 @@ router.get('/:id', getProspect);
 router.put('/:id', validate(updateProspectSchema), updateProspect);
 router.patch('/:id/status', validate(updateStatusSchema), updateStatus);
 router.delete('/:id', deleteProspect);
+
+router.get('/:id/emails', listProspectEmails);
+router.post('/:id/emails/sent', validate(markEmailSentSchema), markEmailSent);
+router.post('/:id/emails/reply', validate(logEmailReplySchema), logEmailReply);
 
 export default router;
 

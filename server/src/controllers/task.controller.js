@@ -29,16 +29,19 @@ const getTodayRange = (tz = 'UTC') => {
   }
 };
 
-// GET /tasks?filter=today|overdue|upcoming|done
+// GET /tasks?filter=today|overdue|upcoming|done|all&prospect=
 export const listTasks = async (req, res, next) => {
   try {
-    const { filter = 'today', page = 1, limit = 50 } = req.query;
+    const { filter = 'today', prospect, page = 1, limit = 50 } = req.query;
     const workspaceId = req.workspaceId;
     const userTimezone = req.user?.timezone || 'UTC';
 
     const { startOfToday, endOfToday } = getTodayRange(userTimezone);
 
     const query = { workspace: workspaceId };
+    if (prospect) {
+      query.prospect = prospect;
+    }
     let sort = { dueAt: 1 };
 
     switch (filter) {
@@ -65,6 +68,10 @@ export const listTasks = async (req, res, next) => {
       case 'done':
         query.isDone = true;
         sort = { doneAt: -1, updatedAt: -1 };
+        break;
+
+      case 'all':
+        sort = { isDone: 1, dueAt: 1 };
         break;
 
       default:

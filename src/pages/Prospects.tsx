@@ -1,4 +1,5 @@
 import { useState, useRef, type ChangeEvent, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Plus,
   Search,
@@ -8,6 +9,7 @@ import {
   Copy,
   Check,
   ExternalLink,
+  Mail,
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
@@ -715,7 +717,12 @@ export default function Prospects() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <DomainFavicon domain={p.domain} size="sm" />
-                        <span className="font-medium text-gray-900">{p.domain}</span>
+                        <Link
+                          to={`/app/prospects/${p._id}`}
+                          className="font-medium text-gray-900 hover:text-indigo-600 hover:underline transition-colors"
+                        >
+                          {p.domain}
+                        </Link>
                         <a
                           href={`https://${p.domain}`}
                           target="_blank"
@@ -840,13 +847,22 @@ export default function Prospects() {
 
                     {/* Actions */}
                     <td className="px-4 py-3 text-right">
-                      <button
-                        onClick={() => handleDeleteSingle(p._id, p.domain)}
-                        className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
-                        title="Delete prospect"
-                      >
-                        <Trash2 size={15} />
-                      </button>
+                      <div className="inline-flex items-center justify-end gap-1">
+                        <Link
+                          to={`/app/prospects/${p._id}?compose=1`}
+                          className="p-1.5 text-gray-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors"
+                          title="Open prospect & compose email"
+                        >
+                          <Mail size={15} />
+                        </Link>
+                        <button
+                          onClick={() => handleDeleteSingle(p._id, p.domain)}
+                          className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+                          title="Delete prospect"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

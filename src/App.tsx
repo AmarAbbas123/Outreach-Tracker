@@ -16,6 +16,7 @@ import ClientDetail from './pages/ClientDetail'
 import Campaigns from './pages/Campaigns'
 import CampaignDetail from './pages/CampaignDetail'
 import Prospects from './pages/Prospects'
+import ProspectDetail from './pages/ProspectDetail'
 import Pipeline from './pages/Pipeline'
 import Templates from './pages/Templates'
 import Tasks from './pages/Tasks'
@@ -65,6 +66,7 @@ export default function App() {
                 <Route path="campaigns" element={<Campaigns />} />
                 <Route path="campaigns/:id" element={<CampaignDetail />} />
                 <Route path="prospects" element={<Prospects />} />
+                <Route path="prospects/:id" element={<ProspectDetail />} />
                 <Route path="pipeline" element={<Pipeline />} />
                 <Route path="templates" element={<Templates />} />
                 <Route path="tasks" element={<Tasks />} />

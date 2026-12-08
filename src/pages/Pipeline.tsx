@@ -408,9 +408,13 @@ export default function Pipeline() {
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
                                 <DomainFavicon domain={p.domain} size="md" />
-                                <span className="font-medium text-xs text-gray-800 group-hover:text-indigo-600 transition-colors truncate">
+                                <Link
+                                  to={`/app/prospects/${p._id}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="font-medium text-xs text-gray-800 hover:text-indigo-600 hover:underline transition-colors truncate"
+                                >
                                   {p.domain}
-                                </span>
+                                </Link>
                                 <a
                                   href={`https://${p.domain}`}
                                   target="_blank"
@@ -533,7 +537,12 @@ export default function Pipeline() {
                     <td className="py-3 px-4 font-medium text-gray-800">
                       <div className="flex items-center gap-2">
                         <DomainFavicon domain={p.domain} size="sm" />
-                        <span className="truncate max-w-[180px]">{p.domain}</span>
+                        <Link
+                          to={`/app/prospects/${p._id}`}
+                          className="truncate max-w-[180px] hover:text-indigo-600 hover:underline"
+                        >
+                          {p.domain}
+                        </Link>
                         <a
                           href={`https://${p.domain}`}
                           target="_blank"
@@ -585,21 +594,30 @@ export default function Pipeline() {
                     </td>
 
                     <td className="py-3 px-4 text-right">
-                      {p.status === 'link_live' ? (
-                        <button
-                          onClick={() => setProspectToLogLink(p)}
-                          className="px-2 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 rounded-lg hover:bg-emerald-100 border border-emerald-200"
+                      <div className="inline-flex items-center gap-1.5">
+                        <Link
+                          to={`/app/prospects/${p._id}?compose=1`}
+                          className="p-1.5 text-gray-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors"
+                          title="Open prospect & compose email"
                         >
-                          Log Won Link
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => handleMoveStatus(p._id, 'link_live')}
-                          className="px-2 py-1 text-[11px] font-semibold text-gray-600 bg-gray-50 rounded-lg hover:bg-gray-100"
-                        >
-                          Move to Live
-                        </button>
-                      )}
+                          <Mail size={13} />
+                        </Link>
+                        {p.status === 'link_live' ? (
+                          <button
+                            onClick={() => setProspectToLogLink(p)}
+                            className="px-2 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 rounded-lg hover:bg-emerald-100 border border-emerald-200"
+                          >
+                            Log Won Link
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleMoveStatus(p._id, 'link_live')}
+                            className="px-2 py-1 text-[11px] font-semibold text-gray-600 bg-gray-50 rounded-lg hover:bg-gray-100"
+                          >
+                            Move to Live
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
