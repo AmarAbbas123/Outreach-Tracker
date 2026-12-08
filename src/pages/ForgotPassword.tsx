@@ -47,10 +47,14 @@ export default function ForgotPassword() {
         }
       }
     } catch (err: any) {
-      const msg =
-        err.response?.data?.message ||
-        err.response?.data?.errors?.[0]?.message ||
-        'Unable to process reset request. Please try again.'
+      const responseData = err.response?.data
+      const msg = !err.response
+        ? 'Cannot connect to the API server. Please make sure the backend server is running on port 5000.'
+        : typeof responseData === 'string'
+        ? responseData
+        : responseData?.message ||
+          responseData?.errors?.[0]?.message ||
+          'Unable to process reset request. Please try again.'
       setGeneralError(msg)
     } finally {
       setLoading(false)

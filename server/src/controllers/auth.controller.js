@@ -173,11 +173,26 @@ export const forgotPassword = async (req, res, next) => {
       const rawToken = crypto.randomBytes(32).toString('hex');
       const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
 
-      user.resetPasswordTokenHash = tokenHash;
-      user.resetPasswordExpiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
-      await user.save();
+      await User.updateOne(
+        { _id: user._id },
+        {
+          $set: {
+            resetPasswordTokenHash: tokenHash,
+            resetPasswordExpiresAt: new Date(Date.now() + 30 * 60 * 1000),
+          },
+        }
+      );
 
-      const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+      const requestOrigin = req.headers.origin;
+      const isLocalOrigin =
+        typeof requestOrigin === 'string' &&
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(requestOrigin);
+
+      const clientUrl = (
+        (process.env.NODE_ENV !== 'production' && isLocalOrigin ? requestOrigin : null) ||
+        process.env.CLIENT_URL ||
+        'http://localhost:5173'
+      ).replace(/\/$/, '');
       const resetUrl = `${clientUrl}/reset-password?token=${rawToken}`;
 
       console.log(`[Password Reset] Reset link for ${normalizedEmail}: ${resetUrl}`);

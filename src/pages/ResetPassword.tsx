@@ -73,10 +73,14 @@ export default function ResetPassword() {
         navigate('/login', { state: { passwordReset: true } })
       }
     } catch (err: any) {
-      const msg =
-        err.response?.data?.message ||
-        err.response?.data?.errors?.[0]?.message ||
-        'Reset link is invalid or expired. Please request a new one.'
+      const responseData = err.response?.data
+      const msg = !err.response
+        ? 'Cannot connect to the API server. Please make sure the backend server is running on port 5000.'
+        : typeof responseData === 'string'
+        ? responseData
+        : responseData?.message ||
+          responseData?.errors?.[0]?.message ||
+          'Reset link is invalid or expired. Please request a new one.'
       setError(msg)
     } finally {
       setLoading(false)
