@@ -8,6 +8,7 @@ import aiCleanRoutes from './aiClean.routes.js';
 import scraperRoutes from './scraper.routes.js';
 import templateRoutes from './template.routes.js';
 import taskRoutes from './task.routes.js';
+import linkRoutes from './link.routes.js';
 import reportRoutes from './report.routes.js';
 import notificationRoutes from './notification.routes.js';
 
@@ -22,6 +23,7 @@ router.use('/ai/clean', aiCleanRoutes);
 router.use('/scrape', scraperRoutes);
 router.use('/templates', templateRoutes);
 router.use('/tasks', taskRoutes);
+router.use('/links', linkRoutes);
 router.use('/reports', reportRoutes);
 router.use('/notifications', notificationRoutes);
 

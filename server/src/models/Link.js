@@ -52,6 +52,10 @@ const linkSchema = new mongoose.Schema(
       enum: ['pending', 'live', 'lost'],
       default: 'live',
     },
+    lostDate: {
+      type: Date,
+      default: null,
+    },
     notes: {
       type: String,
       default: '',

@@ -202,6 +202,9 @@ export default function CampaignDetail() {
       queryClient.invalidateQueries({ queryKey: ['campaign-links', id] })
       queryClient.invalidateQueries({ queryKey: ['campaign-detail', id] })
       queryClient.invalidateQueries({ queryKey: ['campaigns'] })
+      queryClient.invalidateQueries({ queryKey: ['links'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] })
+      queryClient.invalidateQueries({ queryKey: ['reports-data'] })
       setShowAddLinkModal(false)
     },
     onError: (err: any) => {

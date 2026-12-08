@@ -76,12 +76,17 @@ export const listCampaigns = async (req, res, next) => {
           },
         ]),
         Link.aggregate([
-          { $match: { campaign: { $in: campaignIds }, workspace: workspaceId, status: 'live' } },
+          { $match: { campaign: { $in: campaignIds }, workspace: workspaceId } },
           {
             $group: {
               _id: '$campaign',
-              totalCost: { $sum: '$cost' },
-              totalLiveLinks: { $sum: 1 },
+              totalLogged: { $sum: 1 },
+              totalCost: {
+                $sum: { $cond: [{ $eq: ['$status', 'live'] }, '$cost', 0] },
+              },
+              totalLiveLinks: {
+                $sum: { $cond: [{ $eq: ['$status', 'live'] }, 1, 0] },
+              },
             },
           },
         ]),
@@ -100,9 +105,14 @@ export const listCampaigns = async (req, res, next) => {
           emailsSent: 0,
           replies: 0,
         };
-        const lStats = linkMap.get(String(camp._id)) || { totalCost: 0, totalLiveLinks: 0 };
+        const lStats = linkMap.get(String(camp._id)) || {
+          totalLogged: 0,
+          totalCost: 0,
+          totalLiveLinks: 0,
+        };
 
-        const linksWon = Math.max(pStats.linksWon, lStats.totalLiveLinks);
+        const linksWon =
+          lStats.totalLogged > 0 ? lStats.totalLiveLinks : pStats.linksWon;
         const goalLinks = camp.goalLinks || 0;
         const budget = camp.budget || 0;
         const totalSpend = lStats.totalCost || 0;
@@ -239,12 +249,17 @@ export const getCampaignStats = async (req, res, next) => {
         },
       ]),
       Link.aggregate([
-        { $match: { campaign: campaign._id, workspace: req.workspaceId, status: 'live' } },
+        { $match: { campaign: campaign._id, workspace: req.workspaceId } },
         {
           $group: {
             _id: null,
-            totalCost: { $sum: '$cost' },
-            totalLiveLinks: { $sum: 1 },
+            totalLogged: { $sum: 1 },
+            totalCost: {
+              $sum: { $cond: [{ $eq: ['$status', 'live'] }, '$cost', 0] },
+            },
+            totalLiveLinks: {
+              $sum: { $cond: [{ $eq: ['$status', 'live'] }, 1, 0] },
+            },
           },
         },
       ]),
@@ -284,7 +299,9 @@ export const getCampaignStats = async (req, res, next) => {
       statusCounts.agreed +
       statusCounts.link_live;
 
-    const liveLinksCount = linksData[0]?.totalLiveLinks || statusCounts.link_live || 0;
+    const totalLoggedLinks = linksData[0]?.totalLogged || 0;
+    const liveLinksCount =
+      totalLoggedLinks > 0 ? linksData[0]?.totalLiveLinks || 0 : statusCounts.link_live || 0;
     const totalSpend = linksData[0]?.totalCost || 0;
     const goalLinks = campaign.goalLinks || 0;
     const budget = campaign.budget || 0;

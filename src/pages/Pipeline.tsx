@@ -672,6 +672,9 @@ export default function Pipeline() {
                   queryClient.invalidateQueries({ queryKey: ['campaign-detail'] })
                   queryClient.invalidateQueries({ queryKey: ['campaigns'] })
                   queryClient.invalidateQueries({ queryKey: ['pipeline-prospects'] })
+                  queryClient.invalidateQueries({ queryKey: ['links'] })
+                  queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] })
+                  queryClient.invalidateQueries({ queryKey: ['reports-data'] })
                   setProspectToLogLink(null)
                 } catch (err: any) {
                   setErrorMessage(err.response?.data?.message || 'Failed to record won link.')
