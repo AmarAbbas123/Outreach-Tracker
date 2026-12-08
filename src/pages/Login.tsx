@@ -44,6 +44,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
 
   const justRegistered = (location.state as any)?.registered === true
+  const passwordReset = (location.state as any)?.passwordReset === true
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
@@ -213,6 +214,13 @@ export default function Login() {
                   </div>
                 )}
 
+                {passwordReset && (
+                  <div className="mb-4 p-3.5 bg-emerald-50 border border-emerald-200/80 text-emerald-800 rounded-xl text-xs flex items-center gap-2 animate-in fade-in">
+                    <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+                    <span>Password updated! Sign in with your new password.</span>
+                  </div>
+                )}
+
                 {errors.general && (
                   <div className="mb-4 p-3.5 bg-rose-50 border border-rose-200/80 text-rose-700 rounded-xl text-xs flex items-center gap-2 animate-in fade-in">
                     <AlertCircle size={16} className="text-rose-600 shrink-0" />
@@ -253,7 +261,7 @@ export default function Login() {
                         Password
                       </label>
                       <Link
-                        to="/contact"
+                        to="/forgot-password"
                         className="text-xs text-indigo-600 hover:text-indigo-700 font-medium hover:underline"
                       >
                         Forgot password?

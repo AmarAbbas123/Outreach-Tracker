@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
@@ -161,20 +162,77 @@ export const logout = async (req, res) => {
   return res.json({ success: true, message: 'Logged out successfully' });
 };
 
-export const forgotPassword = async (req, res) => {
-  const { email } = req.body;
-  console.log(`[Dev Password Reset] Password reset link requested for: ${email}`);
-  return res.json({
-    success: true,
-    message: 'If an account exists with that email, a password reset link has been sent.',
-  });
+export const forgotPassword = async (req, res, next) => {
+  try {
+    const normalizedEmail = req.body.email.toLowerCase().trim();
+    const user = await User.findOne({ email: normalizedEmail });
+
+    let devResetUrl;
+
+    if (user) {
+      const rawToken = crypto.randomBytes(32).toString('hex');
+      const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+      user.resetPasswordTokenHash = tokenHash;
+      user.resetPasswordExpiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
+      await user.save();
+
+      const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+      const resetUrl = `${clientUrl}/reset-password?token=${rawToken}`;
+
+      console.log(`[Password Reset] Reset link for ${normalizedEmail}: ${resetUrl}`);
+
+      if (process.env.NODE_ENV !== 'production') {
+        devResetUrl = resetUrl;
+      }
+    }
+
+    return res.json({
+      success: true,
+      message: 'If an account exists with that email, a password reset link has been sent.',
+      ...(devResetUrl ? { data: { devResetUrl } } : {}),
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
-export const resetPassword = async (req, res) => {
-  return res.json({
-    success: true,
-    message: 'Password has been reset successfully.',
-  });
+export const resetPassword = async (req, res, next) => {
+  try {
+    const { token, password } = req.body;
+    const tokenHash = crypto.createHash('sha256').update(token.trim()).digest('hex');
+
+    const user = await User.findOne({
+      resetPasswordTokenHash: tokenHash,
+      resetPasswordExpiresAt: { $gt: new Date() },
+    }).select('+resetPasswordTokenHash +resetPasswordExpiresAt');
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: 'This password reset link is invalid or has expired. Please request a new one.',
+      });
+    }
+
+    const salt = await bcrypt.genSalt(12);
+    user.passwordHash = await bcrypt.hash(password, salt);
+    user.resetPasswordTokenHash = null;
+    user.resetPasswordExpiresAt = null;
+    await user.save();
+
+    res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    });
+
+    return res.json({
+      success: true,
+      message: 'Password has been reset successfully. You can now sign in.',
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 /**
