@@ -23,10 +23,19 @@ import {
   Replace,
   Wand2,
   ExternalLink,
+  BarChart3,
+  Bookmark,
+  Filter,
 } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import * as XLSX from 'xlsx'
 import api from '../../api/client'
+import {
+  computeColumnProfile,
+  detectFuzzyDuplicates,
+  type ColumnProfileStats,
+  type FuzzyDuplicateMatch,
+} from '../../workers/cleaningWorker'
 
 // ─── Utilities ───────────────────────────────────────────────────────────────
 
@@ -333,6 +342,111 @@ function DatasetGrid({
   const [showFindReplace, setShowFindReplace] = useState(false)
   const [findText, setFindText] = useState('')
   const [replaceText, setReplaceText] = useState('')
+
+  // Saved Column Filters
+  type FilterOp = 'all' | 'contains' | 'equals' | 'is_empty' | 'not_empty' | 'starts_with'
+  interface SavedFilter {
+    id: string
+    name: string
+    colId: string
+    op: FilterOp
+    value: string
+  }
+  const [showFilterBar, setShowFilterBar] = useState(false)
+  const [filterColId, setFilterColId] = useState<string>(dataset.columns[0]?.id || '')
+  const [filterOp, setFilterOp] = useState<FilterOp>('all')
+  const [filterValue, setFilterValue] = useState('')
+  const [newFilterName, setNewFilterName] = useState('')
+  const [savedFilters, setSavedFilters] = useState<SavedFilter[]>(() => {
+    try {
+      const raw = localStorage.getItem(`cleaning_saved_filters_${dataset._id}`)
+      return raw ? JSON.parse(raw) : []
+    } catch {
+      return []
+    }
+  })
+
+  // Column Stats & Fuzzy Dedup (via Web Worker)
+  const [showStatsDrawer, setShowStatsDrawer] = useState(false)
+  const [columnStats, setColumnStats] = useState<ColumnProfileStats | null>(null)
+  const [statsLoading, setStatsLoading] = useState(false)
+  const [showFuzzyModal, setShowFuzzyModal] = useState(false)
+  const [fuzzyMatches, setFuzzyMatches] = useState<FuzzyDuplicateMatch[]>([])
+  const [fuzzyLoading, setFuzzyLoading] = useState(false)
+
+  // Virtualization Refs & Viewport Tracking
+  const gridScrollRef = useRef<HTMLDivElement>(null)
+  const [scrollTop, setScrollTop] = useState(0)
+  const [viewportHeight, setViewportHeight] = useState(520)
+  const workerRef = useRef<Worker | null>(null)
+
+  useEffect(() => {
+    const el = gridScrollRef.current
+    if (!el) return
+    const updateHeight = () => setViewportHeight(el.clientHeight || 520)
+    updateHeight()
+    const observer = new ResizeObserver(updateHeight)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [loadingRows])
+
+  useEffect(() => {
+    return () => {
+      workerRef.current?.terminate()
+      workerRef.current = null
+    }
+  }, [])
+
+  const runCleaningWorker = <T,>(action: 'profile' | 'fuzzy_dedup', payload: any): Promise<T> => {
+    return new Promise((resolve) => {
+      const fallback = () => {
+        if (action === 'profile') {
+          resolve(computeColumnProfile(payload.rows, payload.colId, payload.colName) as T)
+        } else {
+          resolve(
+            detectFuzzyDuplicates(
+              payload.rows,
+              payload.colId,
+              payload.colName,
+              payload.threshold ?? 0.85
+            ) as T
+          )
+        }
+      }
+
+      if (typeof Worker === 'undefined') {
+        return fallback()
+      }
+
+      try {
+        if (!workerRef.current) {
+          workerRef.current = new Worker(
+            new URL('../../workers/cleaningWorker.ts', import.meta.url),
+            { type: 'module' }
+          )
+        }
+        const worker = workerRef.current
+        const requestId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+        const onMessage = (ev: MessageEvent) => {
+          if (ev.data?.requestId !== requestId) return
+          worker.removeEventListener('message', onMessage)
+          worker.removeEventListener('error', onError)
+          if (ev.data?.ok) resolve(ev.data.data as T)
+          else fallback()
+        }
+        const onError = () => {
+          worker.removeEventListener('message', onMessage)
+          worker.removeEventListener('error', onError)
+          fallback()
+        }
+        worker.addEventListener('message', onMessage)
+        worker.addEventListener('error', onError)
+        worker.postMessage({ requestId, action, payload })
+      } catch {
+        fallback()
+      }
+    })
+  }
 
   // Load rows from backend
   useEffect(() => {
@@ -1189,14 +1303,114 @@ function DatasetGrid({
     await executeOperations(commandPreview.operations, commandPreview.command)
   }
 
-  // Quick Search Filter (Memoized)
+  // Combined Quick Search + Column Filter (Memoized)
   const visibleRows = useMemo(() => {
-    if (!search.trim()) return rows
+    let result = rows
+    if (filterOp !== 'all' && filterColId) {
+      const targetCol = columns.find((c) => c.id === filterColId)
+      const cmp = filterValue.toLowerCase().trim()
+      result = result.filter((r) => {
+        const cellVal = getCellValue(r, filterColId, targetCol?.name).trim()
+        const lowerCell = cellVal.toLowerCase()
+        if (filterOp === 'is_empty') return cellVal.length === 0
+        if (filterOp === 'not_empty') return cellVal.length > 0
+        if (filterOp === 'equals') return lowerCell === cmp
+        if (filterOp === 'starts_with') return lowerCell.startsWith(cmp)
+        if (filterOp === 'contains') return lowerCell.includes(cmp)
+        return true
+      })
+    }
+
+    if (!search.trim()) return result
     const q = search.toLowerCase().trim()
-    return rows.filter((r) =>
+    return result.filter((r) =>
       columns.some((col) => getCellValue(r, col.id, col.name).toLowerCase().includes(q))
     )
-  }, [rows, columns, search])
+  }, [rows, columns, search, filterColId, filterOp, filterValue])
+
+  const ROW_HEIGHT = 33
+  const OVERSCAN = 12
+  const startIndex = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN)
+  const endIndex = Math.min(
+    visibleRows.length,
+    Math.ceil((scrollTop + viewportHeight) / ROW_HEIGHT) + OVERSCAN
+  )
+  const virtualRows = useMemo(
+    () => visibleRows.slice(startIndex, endIndex),
+    [visibleRows, startIndex, endIndex]
+  )
+  const topSpacerHeight = startIndex * ROW_HEIGHT
+  const bottomSpacerHeight = Math.max(0, (visibleRows.length - endIndex) * ROW_HEIGHT)
+
+  const handleSaveCurrentFilter = (e: FormEvent) => {
+    e.preventDefault()
+    if (filterOp === 'all' || !newFilterName.trim()) return
+    const next: SavedFilter[] = [
+      ...savedFilters,
+      {
+        id: `${Date.now()}`,
+        name: newFilterName.trim(),
+        colId: filterColId,
+        op: filterOp,
+        value: filterValue,
+      },
+    ]
+    setSavedFilters(next)
+    setNewFilterName('')
+    localStorage.setItem(`cleaning_saved_filters_${dataset._id}`, JSON.stringify(next))
+  }
+
+  const handleDeleteSavedFilter = (id: string) => {
+    const next = savedFilters.filter((f) => f.id !== id)
+    setSavedFilters(next)
+    localStorage.setItem(`cleaning_saved_filters_${dataset._id}`, JSON.stringify(next))
+  }
+
+  const handleOpenColumnStats = async () => {
+    const col = columns.find((c) => c.id === selectedColumnId) || columns[0]
+    if (!col) return
+    setShowStatsDrawer(true)
+    setStatsLoading(true)
+    const compactRows = rows.map((r) => ({ _id: r._id, cells: r.cells }))
+    const stats = await runCleaningWorker<ColumnProfileStats>('profile', {
+      rows: compactRows,
+      colId: col.id,
+      colName: col.name,
+    })
+    setColumnStats(stats)
+    setStatsLoading(false)
+  }
+
+  const handleScanFuzzyDuplicates = async () => {
+    const col = columns.find((c) => c.id === selectedColumnId) || columns[0]
+    if (!col) return
+    setShowFuzzyModal(true)
+    setFuzzyLoading(true)
+    const compactRows = rows.map((r) => ({ _id: r._id, cells: r.cells }))
+    const matches = await runCleaningWorker<FuzzyDuplicateMatch[]>('fuzzy_dedup', {
+      rows: compactRows,
+      colId: col.id,
+      colName: col.name,
+      threshold: 0.85,
+    })
+    setFuzzyMatches(matches)
+    setFuzzyLoading(false)
+  }
+
+  const handleRemoveFuzzyMatches = () => {
+    if (fuzzyMatches.length === 0) return
+    const col = columns.find((c) => c.id === selectedColumnId)
+    const removeIds = new Set(fuzzyMatches.map((m) => m.rowId))
+    const remaining = rows.filter((r) => !removeIds.has(r._id))
+    const removedCount = rows.length - remaining.length
+    applyRowChanges(
+      remaining,
+      `Fuzzy deduplicated "${col?.name || 'column'}" (${removedCount} near-duplicates removed)`
+    )
+    setAiStatusMessage(`Removed ${removedCount} fuzzy duplicate rows in "${col?.name || 'column'}".`)
+    setTimeout(() => setAiStatusMessage(null), 4000)
+    setShowFuzzyModal(false)
+  }
 
   return (
     <div className="space-y-3 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col h-[82vh]">
@@ -1526,6 +1740,38 @@ function DatasetGrid({
             >
               <Replace size={13} className="inline mr-1" /> Find & Replace
             </button>
+            <button
+              onClick={handleScanFuzzyDuplicates}
+              className="px-2.5 py-1.5 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 font-medium transition-colors cursor-pointer"
+              title="Detect subdomain and typo near-duplicate domains in active column"
+            >
+              Fuzzy Dedupe
+            </button>
+            <button
+              onClick={() => setShowFilterBar((prev) => !prev)}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 border rounded-lg font-medium transition-colors cursor-pointer ${
+                showFilterBar || filterOp !== 'all'
+                  ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+                  : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-100'
+              }`}
+              title="Column filter & saved views"
+            >
+              <Filter size={13} />
+              <span>Filter</span>
+              {savedFilters.length > 0 && (
+                <span className="text-[10px] px-1 rounded bg-indigo-100 text-indigo-700 font-mono">
+                  {savedFilters.length}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={handleOpenColumnStats}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 font-medium transition-colors cursor-pointer"
+              title="Inspect fill rate, uniqueness, and top values for active column"
+            >
+              <BarChart3 size={13} className="text-indigo-600" />
+              <span>Column Stats</span>
+            </button>
           </div>
         </div>
 
@@ -1586,8 +1832,120 @@ function DatasetGrid({
         </form>
       )}
 
+      {/* ── Saved Filters & Column Filter Bar ── */}
+      {(showFilterBar || filterOp !== 'all' || savedFilters.length > 0) && (
+        <div className="px-3 py-2 bg-slate-50 border-b border-gray-200 space-y-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold text-slate-700">Filter:</span>
+            <select
+              value={filterColId}
+              onChange={(e) => setFilterColId(e.target.value)}
+              className="px-2 py-1 border border-gray-300 rounded-lg bg-white text-xs"
+            >
+              {columns.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={filterOp}
+              onChange={(e) => setFilterOp(e.target.value as FilterOp)}
+              className="px-2 py-1 border border-gray-300 rounded-lg bg-white text-xs"
+            >
+              <option value="all">No condition</option>
+              <option value="contains">Contains</option>
+              <option value="equals">Equals</option>
+              <option value="starts_with">Starts with</option>
+              <option value="is_empty">Is empty</option>
+              <option value="not_empty">Is not empty</option>
+            </select>
+            {filterOp !== 'all' && filterOp !== 'is_empty' && filterOp !== 'not_empty' && (
+              <input
+                type="text"
+                placeholder="Match value…"
+                value={filterValue}
+                onChange={(e) => setFilterValue(e.target.value)}
+                className="px-2.5 py-1 border border-gray-300 rounded-lg bg-white text-xs w-40 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+            )}
+            {filterOp !== 'all' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterOp('all')
+                    setFilterValue('')
+                  }}
+                  className="px-2 py-1 text-slate-500 hover:text-slate-800 border border-gray-200 rounded-lg bg-white cursor-pointer"
+                >
+                  Reset
+                </button>
+                <form onSubmit={handleSaveCurrentFilter} className="inline-flex items-center gap-1.5 ml-auto">
+                  <input
+                    type="text"
+                    placeholder="Save filter name…"
+                    value={newFilterName}
+                    onChange={(e) => setNewFilterName(e.target.value)}
+                    className="px-2 py-1 border border-gray-300 rounded-lg bg-white text-xs w-32"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!newFilterName.trim()}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-600 text-white rounded-lg text-xs font-medium hover:bg-indigo-700 disabled:opacity-40 cursor-pointer"
+                  >
+                    <Bookmark size={11} /> Save
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
+
+          {savedFilters.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-slate-400 font-medium">Saved views:</span>
+              {savedFilters.map((sf) => (
+                <div
+                  key={sf.id}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] ${
+                    filterColId === sf.colId && filterOp === sf.op && filterValue === sf.value
+                      ? 'bg-indigo-100 border-indigo-300 text-indigo-800 font-semibold'
+                      : 'bg-white border-gray-200 text-gray-700'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowFilterBar(true)
+                      setFilterColId(sf.colId)
+                      setFilterOp(sf.op)
+                      setFilterValue(sf.value)
+                    }}
+                    className="hover:text-indigo-600 cursor-pointer"
+                  >
+                    {sf.name}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteSavedFilter(sf.id)}
+                    className="text-gray-400 hover:text-rose-600 cursor-pointer"
+                    title="Remove saved filter"
+                  >
+                    <X size={10} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* ── Virtualized / Scrollable Spreadsheet Grid ── */}
-      <div className="flex-1 overflow-auto bg-white relative">
+      <div
+        ref={gridScrollRef}
+        onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
+        className="flex-1 overflow-auto bg-white relative"
+      >
         {loadingRows ? (
           <div className="p-16 text-center">
             <Loader2 className="animate-spin text-indigo-600 mx-auto mb-2" size={24} />
@@ -1623,10 +1981,22 @@ function DatasetGrid({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {visibleRows.slice(0, 1000).map((row, idx) => (
-                <tr key={row._id} className="hover:bg-indigo-50/30 transition-colors">
+              {topSpacerHeight > 0 && (
+                <tr aria-hidden="true">
+                  <td
+                    colSpan={columns.length + 1}
+                    style={{ height: `${topSpacerHeight}px`, padding: 0, border: 0 }}
+                  />
+                </tr>
+              )}
+              {virtualRows.map((row, idx) => (
+                <tr
+                  key={row._id}
+                  style={{ height: `${ROW_HEIGHT}px` }}
+                  className="hover:bg-indigo-50/30 transition-colors"
+                >
                   <td className="w-12 px-2 py-1.5 text-center text-[11px] text-gray-400 bg-gray-50/60 border-r border-gray-200 select-none font-mono">
-                    {idx + 1}
+                    {startIndex + idx + 1}
                   </td>
                   {columns.map((col) => (
                     <td
@@ -1673,6 +2043,14 @@ function DatasetGrid({
                   ))}
                 </tr>
               ))}
+              {bottomSpacerHeight > 0 && (
+                <tr aria-hidden="true">
+                  <td
+                    colSpan={columns.length + 1}
+                    style={{ height: `${bottomSpacerHeight}px`, padding: 0, border: 0 }}
+                  />
+                </tr>
+              )}
             </tbody>
           </table>
         )}
@@ -1713,6 +2091,186 @@ function DatasetGrid({
                 ))
               ) : (
                 <p className="text-xs text-gray-400 text-center py-8">No steps logged yet.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Column Profile Stats Drawer ── */}
+      {showStatsDrawer && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/30 backdrop-blur-xs">
+          <div className="w-96 max-w-full bg-white h-full shadow-2xl p-5 flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-200 mb-4">
+              <div>
+                <h4 className="font-bold text-gray-900 text-sm flex items-center gap-1.5">
+                  <BarChart3 size={16} className="text-indigo-600" />
+                  <span>Column Profile</span>
+                </h4>
+                <p className="text-[11px] text-gray-400 truncate max-w-[260px]">
+                  {columns.find((c) => c.id === selectedColumnId)?.name || 'Column'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowStatsDrawer(false)}
+                className="text-gray-400 hover:text-gray-600 cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {statsLoading || !columnStats ? (
+              <div className="py-12 text-center text-xs text-gray-400 animate-pulse">
+                Profiling column in Web Worker…
+              </div>
+            ) : (
+              <div className="flex-1 overflow-y-auto space-y-5 text-xs">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-[10px] uppercase text-slate-400">Filled</span>
+                    <p className="text-lg font-bold text-slate-900">
+                      {columnStats.filled.toLocaleString()}
+                    </p>
+                    <span className="text-[10px] text-slate-500">
+                      {columnStats.total > 0
+                        ? Math.round((columnStats.filled / columnStats.total) * 100)
+                        : 0}
+                      % non-empty
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-[10px] uppercase text-slate-400">Empty</span>
+                    <p className="text-lg font-bold text-rose-600">
+                      {columnStats.empty.toLocaleString()}
+                    </p>
+                    <span className="text-[10px] text-slate-500">Missing cells</span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-[10px] uppercase text-slate-400">Unique Values</span>
+                    <p className="text-lg font-bold text-indigo-600">
+                      {columnStats.unique.toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-[10px] uppercase text-slate-400">Exact Repeats</span>
+                    <p className="text-lg font-bold text-amber-600">
+                      {columnStats.duplicates.toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <h5 className="font-bold text-gray-800 mb-2">Top Values (click to filter)</h5>
+                  {columnStats.topValues.length === 0 ? (
+                    <p className="text-gray-400 italic">No non-empty values found.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {columnStats.topValues.map((tv) => (
+                        <button
+                          key={tv.value}
+                          type="button"
+                          onClick={() => {
+                            setShowFilterBar(true)
+                            setFilterColId(selectedColumnId)
+                            setFilterOp('equals')
+                            setFilterValue(tv.value)
+                            setShowStatsDrawer(false)
+                          }}
+                          className="w-full text-left p-2 rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="font-medium text-gray-800 truncate">{tv.value}</span>
+                            <span className="text-[11px] font-mono text-gray-500 shrink-0">
+                              {tv.count} ({tv.pct}%)
+                            </span>
+                          </div>
+                          <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-indigo-500 rounded-full"
+                              style={{ width: `${Math.min(100, tv.pct)}%` }}
+                            />
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── Fuzzy Domain Duplicates Modal ── */}
+      {showFuzzyModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="font-bold text-gray-900 text-sm">Fuzzy Duplicate Review</h4>
+                <p className="text-xs text-gray-500">
+                  Subdomain &amp; near-spelling matches in &ldquo;
+                  {columns.find((c) => c.id === selectedColumnId)?.name || 'active column'}&rdquo;
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowFuzzyModal(false)}
+                className="text-gray-400 hover:text-gray-600 cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {fuzzyLoading ? (
+              <div className="py-10 text-center text-xs text-gray-400 animate-pulse">
+                Scanning for fuzzy domain duplicates in Web Worker…
+              </div>
+            ) : fuzzyMatches.length === 0 ? (
+              <div className="py-8 text-center text-xs text-gray-500 border border-dashed border-gray-200 rounded-xl">
+                No near-duplicate domains detected in this column.
+              </div>
+            ) : (
+              <>
+                <p className="text-xs text-gray-600">
+                  Found <strong>{fuzzyMatches.length}</strong> near-duplicate row
+                  {fuzzyMatches.length === 1 ? '' : 's'}. Removing them keeps the first occurrence.
+                </p>
+                <div className="flex-1 overflow-y-auto border border-gray-200 rounded-xl divide-y divide-gray-100 text-xs">
+                  {fuzzyMatches.slice(0, 100).map((m) => (
+                    <div key={m.rowId} className="p-2.5 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-rose-700 truncate">{m.value}</p>
+                        <p className="text-[11px] text-gray-500 truncate">
+                          Matches: <span className="text-gray-800">{m.matchedWithValue}</span>
+                        </p>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-mono shrink-0">
+                        {Math.round(m.similarity * 100)}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => setShowFuzzyModal(false)}
+                className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+              >
+                Close
+              </button>
+              {fuzzyMatches.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleRemoveFuzzyMatches}
+                  className="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold hover:bg-rose-700 cursor-pointer"
+                >
+                  Remove {fuzzyMatches.length} Fuzzy Duplicate{fuzzyMatches.length === 1 ? '' : 's'}
+                </button>
               )}
             </div>
           </div>
