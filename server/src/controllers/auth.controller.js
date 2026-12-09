@@ -3,6 +3,10 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import Workspace from '../models/Workspace.js';
+import {
+  setRefreshTokenCookie,
+  clearRefreshTokenCookie,
+} from '../utils/cookies.js';
 
 const generateTokens = (userId) => {
   const accessToken = jwt.sign({ sub: userId }, process.env.JWT_ACCESS_SECRET, {
@@ -12,15 +16,6 @@ const generateTokens = (userId) => {
     expiresIn: process.env.REFRESH_TOKEN_TTL || '7d',
   });
   return { accessToken, refreshToken };
-};
-
-const setRefreshTokenCookie = (res, token) => {
-  res.cookie('refreshToken', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-  });
 };
 
 export const register = async (req, res, next) => {
@@ -154,11 +149,7 @@ export const refresh = async (req, res, next) => {
 };
 
 export const logout = async (req, res) => {
-  res.clearCookie('refreshToken', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-  });
+  clearRefreshTokenCookie(res);
   return res.json({ success: true, message: 'Logged out successfully' });
 };
 
@@ -235,11 +226,7 @@ export const resetPassword = async (req, res, next) => {
     user.resetPasswordExpiresAt = null;
     await user.save();
 
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-    });
+    clearRefreshTokenCookie(res);
 
     return res.json({
       success: true,

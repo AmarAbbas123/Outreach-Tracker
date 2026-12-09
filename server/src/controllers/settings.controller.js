@@ -17,6 +17,7 @@ import ScrapeRecipe from '../models/ScrapeRecipe.js';
 import ScrapeTask from '../models/ScrapeTask.js';
 import Notification from '../models/Notification.js';
 import AiUsage from '../models/AiUsage.js';
+import { clearRefreshTokenCookie } from '../utils/cookies.js';
 
 // GET /api/v1/settings/tags
 export const listTags = async (req, res, next) => {
@@ -441,11 +442,7 @@ export const deleteAccount = async (req, res, next) => {
 
     await User.deleteOne({ _id: user._id });
 
-    res.clearCookie('refreshToken', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-    });
+    clearRefreshTokenCookie(res);
 
     res.json({
       success: true,
