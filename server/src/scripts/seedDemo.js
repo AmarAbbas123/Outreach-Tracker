@@ -16,6 +16,7 @@
 
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
+import { connectDB } from '../config/db.js';
 import Workspace from '../models/Workspace.js';
 import User from '../models/User.js';
 import Client from '../models/Client.js';
@@ -50,8 +51,7 @@ async function seed() {
     throw new Error('MONGO_URI environment variable is missing.');
   }
 
-  await mongoose.connect(process.env.MONGO_URI);
-  console.log('Connected to MongoDB');
+  await connectDB();
 
   // Remove previous demo user & workspace if re-seeding
   const existingUser = await User.findOne({ email: DEMO_EMAIL.toLowerCase() });
