@@ -123,24 +123,34 @@ export default function TemplateEditor() {
   )
 
   const [editorTab, setEditorTab] = useState<'html' | 'text'>('html')
+  const [previewSource, setPreviewSource] = useState<'auto' | 'html' | 'text'>('auto')
   const [selectedProspectId, setSelectedProspectId] = useState<string>('')
   const [activeField, setActiveField] = useState<'subject' | 'preheader' | 'html' | 'text'>('html')
+  const [isDirty, setIsDirty] = useState(false)
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [copiedRich, setCopiedRich] = useState(false)
 
+  const hydratedTemplateIdRef = useRef<string | null>(null)
   const subjectRef = useRef<HTMLInputElement>(null)
   const preheaderRef = useRef<HTMLInputElement>(null)
   const htmlRef = useRef<HTMLTextAreaElement>(null)
   const textRef = useRef<HTMLTextAreaElement>(null)
 
   // Fetch existing template when editing
-  const { data: templateResponse, isLoading } = useQuery<{ template: EmailTemplateItem }>({
+  const {
+    data: templateResponse,
+    isLoading,
+    isError: loadError,
+    error: loadErrorObj,
+    refetch: refetchTemplate,
+  } = useQuery<{ template: EmailTemplateItem }>({
     queryKey: ['template-detail', id],
     queryFn: async () => {
       const res = await api.get(`/templates/${id}`)
       return res.data?.data
     },
     enabled: !isNew && !!id,
+    refetchOnWindowFocus: false,
   })
 
   // Fetch prospects for live variable preview
@@ -150,11 +160,16 @@ export default function TemplateEditor() {
       const res = await api.get('/prospects?limit=100')
       return res.data?.data?.prospects || []
     },
+    refetchOnWindowFocus: false,
   })
 
+  // Reset hydration tracking when route id changes
   useEffect(() => {
-    const tpl = templateResponse?.template
-    if (!tpl) return
+    hydratedTemplateIdRef.current = null
+    setIsDirty(false)
+  }, [id])
+
+  const hydrateFromTemplate = (tpl: EmailTemplateItem) => {
     setName(tpl.name || '')
     setSlug(tpl.slug || slugify(tpl.name || ''))
     setSlugTouched(Boolean(tpl.slug))
@@ -165,9 +180,20 @@ export default function TemplateEditor() {
     setPreheader(tpl.preheader || '')
     setHtml(tpl.html || '')
     setText(tpl.text || tpl.body || '')
-    if (tpl.style === 'plain' && !tpl.html) {
+    if (tpl.style === 'plain' || !tpl.html) {
       setEditorTab('text')
+    } else {
+      setEditorTab('html')
     }
+    setIsDirty(false)
+  }
+
+  useEffect(() => {
+    const tpl = templateResponse?.template
+    if (!tpl) return
+    if (hydratedTemplateIdRef.current === tpl._id) return
+    hydratedTemplateIdRef.current = tpl._id
+    hydrateFromTemplate(tpl)
   }, [templateResponse])
 
   const loadedTemplate = templateResponse?.template
@@ -248,6 +274,7 @@ export default function TemplateEditor() {
       const end = refEl.selectionEnd ?? currentVal.length
       const updated = currentVal.slice(0, start) + token + currentVal.slice(end)
       setter(updated)
+      setIsDirty(true)
       requestAnimationFrame(() => {
         refEl.focus()
         refEl.setSelectionRange(start + token.length, start + token.length)
@@ -277,7 +304,49 @@ export default function TemplateEditor() {
       .replace(/\n{3,}/g, '\n\n')
       .trim()
     setText(stripped)
+    setIsDirty(true)
     setFeedback({ type: 'success', text: 'Generated plain text from HTML body.' })
+  }
+
+  const handleSyncHtmlFromPlainText = () => {
+    const cleanParagraphs = text
+      .split(/\n{2,}/)
+      .map((para) =>
+        `<p style="margin:0 0 16px 0;">${para
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/\n/g, '<br>')}</p>`
+      )
+      .join('\n              ')
+
+    const generated = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{subject}}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f5f7;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{preheader}}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f5f7;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background-color:#ffffff;border-radius:6px;">
+          <tr>
+            <td style="padding:32px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#222222;">
+              ${cleanParagraphs}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`
+    setHtml(generated)
+    setIsDirty(true)
+    setFeedback({ type: 'success', text: 'Synced Plain Text changes into HTML body.' })
   }
 
   // Save Mutation
@@ -307,10 +376,14 @@ export default function TemplateEditor() {
       }
     },
     onSuccess: (saved: EmailTemplateItem) => {
+      setIsDirty(false)
+      if (saved) {
+        hydratedTemplateIdRef.current = saved._id
+      }
       queryClient.invalidateQueries({ queryKey: ['templates'] })
       queryClient.invalidateQueries({ queryKey: ['templates-all'] })
       queryClient.invalidateQueries({ queryKey: ['template-detail', id] })
-      setFeedback({ type: 'success', text: 'Template saved & sanitized cleanly.' })
+      setFeedback({ type: 'success', text: 'Template changes saved!' })
       if (isNew && saved?._id) {
         navigate(`/app/templates/${saved._id}/edit`, { replace: true })
       }
@@ -336,6 +409,8 @@ export default function TemplateEditor() {
   })
 
   const htmlBytes = new Blob([html]).size
+  const activePreviewMode: 'html' | 'text' =
+    previewSource === 'auto' ? editorTab : previewSource
 
   if (!isNew && isLoading) {
     return (
@@ -345,34 +420,67 @@ export default function TemplateEditor() {
     )
   }
 
-  return (
-    <div className="space-y-5 max-w-7xl pb-12">
-      {/* Header Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
-        <div className="flex items-center gap-3">
+  if (!isNew && loadError) {
+    return (
+      <div className="max-w-xl mx-auto my-12 bg-white rounded-2xl border border-rose-200 p-8 text-center space-y-4">
+        <AlertTriangle size={28} className="text-rose-500 mx-auto" />
+        <h2 className="text-base font-bold text-slate-900">Could not load template</h2>
+        <p className="text-xs text-slate-600">
+          {(loadErrorObj as any)?.response?.data?.message ||
+            'Please make sure your backend server is running and you are signed into the workspace that owns this template.'}
+        </p>
+        <div className="flex items-center justify-center gap-2">
           <Link
             to="/app/templates"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Back to Templates
+          </Link>
+          <button
+            type="button"
+            onClick={() => refetchTemplate()}
+            className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-700 cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-5 max-w-7xl pb-12">
+      {/* Sticky Top Action Bar */}
+      <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link
+            to="/app/templates"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 shrink-0"
           >
             <ArrowLeft size={14} />
             <span>All Templates</span>
           </Link>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <span>{isNew ? 'Create Email Template' : name || 'Edit Template'}</span>
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 flex-wrap">
+              <span className="truncate">{isNew ? 'Create Email Template' : name || 'Edit Template'}</span>
               {isSystemReadOnly && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                   <Lock size={10} /> Predefined (Read-only)
                 </span>
               )}
+              {!isSystemReadOnly && isDirty && (
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                  Unsaved changes
+                </span>
+              )}
             </h1>
-            <p className="text-xs text-slate-500">
-              HTML + Plain Text editor with live prospect preview, variable cursor insertion, and quality checks.
+            <p className="text-xs text-slate-500 hidden sm:block">
+              Edit HTML or Plain Text below — Live Preview updates automatically as you type.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap shrink-0">
           {!isNew && loadedTemplate && (
             <button
               type="button"
@@ -405,10 +513,10 @@ export default function TemplateEditor() {
               type="button"
               disabled={saveMutation.isPending || !name.trim() || !subject.trim()}
               onClick={() => saveMutation.mutate()}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-xs font-semibold transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
             >
               <Save size={14} />
-              <span>{saveMutation.isPending ? 'Saving...' : 'Save Template'}</span>
+              <span>{saveMutation.isPending ? 'Saving...' : 'Save Changes'}</span>
             </button>
           )}
         </div>
@@ -472,6 +580,7 @@ export default function TemplateEditor() {
                 onChange={(e) => {
                   const v = e.target.value
                   setName(v)
+                  setIsDirty(true)
                   if (!slugTouched) setSlug(slugify(v))
                 }}
                 placeholder="e.g. SaaS Guest Post Pitch"
@@ -490,6 +599,7 @@ export default function TemplateEditor() {
                 onChange={(e) => {
                   setSlugTouched(true)
                   setSlug(slugify(e.target.value))
+                  setIsDirty(true)
                 }}
                 placeholder="saas-guest-post-pitch"
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none disabled:bg-slate-50"
@@ -503,7 +613,10 @@ export default function TemplateEditor() {
               <select
                 disabled={isSystemReadOnly}
                 value={category}
-                onChange={(e) => setCategory(e.target.value as TemplateCategory)}
+                onChange={(e) => {
+                  setCategory(e.target.value as TemplateCategory)
+                  setIsDirty(true)
+                }}
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:ring-2 focus:ring-indigo-500 outline-none disabled:bg-slate-50"
               >
                 {Object.entries(CATEGORY_LABELS).map(([k, label]) => (
@@ -519,7 +632,10 @@ export default function TemplateEditor() {
               <select
                 disabled={isSystemReadOnly}
                 value={style}
-                onChange={(e) => setStyle(e.target.value as TemplateStyle)}
+                onChange={(e) => {
+                  setStyle(e.target.value as TemplateStyle)
+                  setIsDirty(true)
+                }}
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:ring-2 focus:ring-indigo-500 outline-none disabled:bg-slate-50"
               >
                 {TEMPLATE_STYLES.map((st) => (
@@ -538,7 +654,10 @@ export default function TemplateEditor() {
                 type="text"
                 disabled={isSystemReadOnly}
                 value={tagsInput}
-                onChange={(e) => setTagsInput(e.target.value)}
+                onChange={(e) => {
+                  setTagsInput(e.target.value)
+                  setIsDirty(true)
+                }}
                 placeholder="pitch, first-contact"
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 outline-none disabled:bg-slate-50"
               />
@@ -556,7 +675,10 @@ export default function TemplateEditor() {
                 disabled={isSystemReadOnly}
                 value={subject}
                 onFocus={() => setActiveField('subject')}
-                onChange={(e) => setSubject(e.target.value)}
+                onChange={(e) => {
+                  setSubject(e.target.value)
+                  setIsDirty(true)
+                }}
                 placeholder="Guest post idea for {{domain}}"
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 outline-none disabled:bg-slate-50"
               />
@@ -572,7 +694,10 @@ export default function TemplateEditor() {
                 disabled={isSystemReadOnly}
                 value={preheader}
                 onFocus={() => setActiveField('preheader')}
-                onChange={(e) => setPreheader(e.target.value)}
+                onChange={(e) => {
+                  setPreheader(e.target.value)
+                  setIsDirty(true)
+                }}
                 placeholder="Quick pitch for {{domain}} readers"
                 className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 outline-none disabled:bg-slate-50"
               />
@@ -640,23 +765,37 @@ export default function TemplateEditor() {
               </div>
 
               {!isSystemReadOnly && (
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   {editorTab === 'html' ? (
                     <button
                       type="button"
-                      onClick={() => setHtml(formatSimpleHtml(html))}
+                      onClick={() => {
+                        setHtml(formatSimpleHtml(html))
+                        setIsDirty(true)
+                      }}
                       className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-200 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
                     >
                       <Wand2 size={12} /> Format HTML
                     </button>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={handleSyncPlainTextFromHtml}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-200 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
-                    >
-                      <RefreshCw size={12} /> Extract from HTML
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleSyncPlainTextFromHtml}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-200 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
+                        title="Extract plain text from current HTML"
+                      >
+                        <RefreshCw size={12} /> Extract from HTML
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleSyncHtmlFromPlainText}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 border border-indigo-200 bg-indigo-50 rounded-lg text-[11px] font-medium text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+                        title="Update HTML version to match this plain text"
+                      >
+                        <Wand2 size={12} /> Apply Text → HTML
+                      </button>
+                    </>
                   )}
                 </div>
               )}
@@ -669,7 +808,10 @@ export default function TemplateEditor() {
                 disabled={isSystemReadOnly}
                 value={html}
                 onFocus={() => setActiveField('html')}
-                onChange={(e) => setHtml(e.target.value)}
+                onChange={(e) => {
+                  setHtml(e.target.value)
+                  setIsDirty(true)
+                }}
                 placeholder="Paste or edit email HTML (table layout, inline CSS, {{variables}})..."
                 className="w-full px-3.5 py-3 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 leading-relaxed focus:ring-2 focus:ring-indigo-500 outline-none resize-y disabled:bg-slate-50"
               />
@@ -680,12 +822,48 @@ export default function TemplateEditor() {
                 disabled={isSystemReadOnly}
                 value={text}
                 onFocus={() => setActiveField('text')}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value)
+                  setIsDirty(true)
+                }}
                 placeholder="Plain text version (used by mailto: and fallback email clients)..."
                 className="w-full px-3.5 py-3 border border-slate-200 rounded-xl text-xs text-slate-800 leading-relaxed focus:ring-2 focus:ring-indigo-500 outline-none resize-y disabled:bg-slate-50"
               />
             )}
           </div>
+
+          {/* Bottom Form Save Bar */}
+          {!isSystemReadOnly && (
+            <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs text-slate-500">
+                {isDirty ? (
+                  <span className="text-amber-700 font-medium">You have unsaved changes.</span>
+                ) : (
+                  <span>All changes saved.</span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                {!isNew && loadedTemplate && isDirty && (
+                  <button
+                    type="button"
+                    onClick={() => hydrateFromTemplate(loadedTemplate)}
+                    className="px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                  >
+                    Discard Changes
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={saveMutation.isPending || !name.trim() || !subject.trim()}
+                  onClick={() => saveMutation.mutate()}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
+                >
+                  <Save size={14} />
+                  <span>{saveMutation.isPending ? 'Saving...' : 'Save Changes'}</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* RIGHT PANE: Prospect Variable Picker + Live Sandboxed Desktop/Mobile Preview */}
@@ -694,15 +872,41 @@ export default function TemplateEditor() {
             <div>
               <h2 className="text-sm font-bold text-slate-900">Live Preview</h2>
               <p className="text-[11px] text-slate-500">
-                Preview rendered HTML with sample data or a real prospect from your Outreach Database.
+                Showing live {activePreviewMode === 'html' ? 'HTML' : 'Plain Text'} preview — updates as you type.
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+                {(
+                  [
+                    { key: 'auto', label: 'Auto' },
+                    { key: 'html', label: 'HTML' },
+                    { key: 'text', label: 'Text' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => setPreviewSource(opt.key)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                      previewSource === opt.key
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
               <button
                 type="button"
                 onClick={async () => {
-                  const ok = await copyRichText(livePreview.renderedHtml, livePreview.renderedText)
+                  const ok = await copyRichText(
+                    activePreviewMode === 'text' ? '' : livePreview.renderedHtml,
+                    livePreview.renderedText
+                  )
                   if (ok) {
                     setCopiedRich(true)
                     setTimeout(() => setCopiedRich(false), 1800)
@@ -756,7 +960,7 @@ export default function TemplateEditor() {
           </div>
 
           <TemplatePreview
-            html={livePreview.renderedHtml}
+            html={activePreviewMode === 'text' ? '' : livePreview.renderedHtml}
             text={livePreview.renderedText}
             subject={livePreview.renderedSubject}
             height={540}
