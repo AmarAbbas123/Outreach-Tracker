@@ -28,10 +28,15 @@ import {
   Save,
   Loader2,
   Link2,
+  Download,
+  Eye,
 } from 'lucide-react'
 import api from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import DomainFavicon from '../components/ui/DomainFavicon'
+import TemplatePreview from '../components/templates/TemplatePreview'
+import { copyRichText } from '../utils/copyRichText'
+import { downloadTemplateHtmlFile } from '../utils/templateMeta'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -106,9 +111,15 @@ interface EmailLogItem {
 
 interface EmailTemplateOption {
   _id: string
+  slug?: string
   name: string
+  category?: string
   campaignType: string
+  style?: 'plain' | 'simple_html' | 'designed_html'
   subject: string
+  preheader?: string
+  html?: string
+  text?: string
   body: string
   stats?: { used: number; replied: number }
 }
@@ -274,11 +285,14 @@ export default function ProspectDetail() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('')
   const [subject, setSubject] = useState<string>('')
   const [body, setBody] = useState<string>('')
+  const [renderedHtml, setRenderedHtml] = useState<string>('')
+  const [showHtmlPreview, setShowHtmlPreview] = useState<boolean>(false)
   const [includeSignature, setIncludeSignature] = useState<boolean>(true)
   const [templateWarnings, setTemplateWarnings] = useState<string[]>([])
   const [sentIdempotencyKey, setSentIdempotencyKey] = useState<string>(createIdempotencyKey)
   const [copiedEmail, setCopiedEmail] = useState(false)
   const [copiedDraft, setCopiedDraft] = useState(false)
+  const [copiedRich, setCopiedRich] = useState(false)
 
   // Timeline & Feedback State
   const [timelineFilter, setTimelineFilter] = useState<'all' | 'emails' | 'status'>('all')
@@ -352,6 +366,8 @@ export default function ProspectDetail() {
 
     if (!tplId || !prospect) {
       setTemplateWarnings([])
+      setRenderedHtml('')
+      setShowHtmlPreview(false)
       return
     }
 
@@ -360,7 +376,7 @@ export default function ProspectDetail() {
 
     const { renderedSubject, renderedBody, warnings } = renderTemplateForProspect(
       tpl.subject,
-      tpl.body,
+      tpl.text || tpl.body || '',
       prospect,
       user?.name || 'Your Name',
       user?.signature,
@@ -368,6 +384,26 @@ export default function ProspectDetail() {
     )
     setSubject(renderedSubject)
     setBody(renderedBody)
+    if (tpl.html && tpl.html.trim()) {
+      const htmlRender = renderTemplateForProspect(
+        tpl.subject,
+        tpl.html,
+        prospect,
+        user?.name || 'Your Name',
+        undefined,
+        false
+      )
+      setRenderedHtml(
+        htmlRender.renderedBody
+          .replaceAll('{{subject}}', renderedSubject)
+          .replaceAll('{{preheader}}', tpl.preheader || '')
+          .replaceAll('{{unsubscribe_url}}', '#unsubscribe')
+      )
+      setShowHtmlPreview(tpl.style !== 'plain')
+    } else {
+      setRenderedHtml('')
+      setShowHtmlPreview(false)
+    }
     setTemplateWarnings(warnings)
   }
 
@@ -378,7 +414,7 @@ export default function ProspectDetail() {
       if (tpl) {
         const { renderedSubject, renderedBody, warnings } = renderTemplateForProspect(
           tpl.subject,
-          tpl.body,
+          tpl.text || tpl.body || '',
           prospect,
           user?.name || 'Your Name',
           user?.signature,
@@ -896,6 +932,8 @@ export default function ProspectDetail() {
                       setSelectedTemplateId('')
                       setSubject('')
                       setBody('')
+                      setRenderedHtml('')
+                      setShowHtmlPreview(false)
                       setTemplateWarnings([])
                       setSentIdempotencyKey(createIdempotencyKey())
                     }}
@@ -954,23 +992,50 @@ export default function ProspectDetail() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Message Body
-                </label>
-                <textarea
-                  rows={7}
-                  value={body}
-                  onChange={(e) => {
-                    setBody(e.target.value)
-                    setSentIdempotencyKey(createIdempotencyKey())
-                  }}
-                  placeholder={`Hi ${prospect.contactName ? prospect.contactName.split(' ')[0] : 'there'},\n\nI noticed your article on ${prospect.domain}...`}
-                  className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs text-slate-800 leading-relaxed focus:ring-2 focus:ring-indigo-500 outline-none resize-y font-sans"
-                />
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Message Body
+                  </label>
+                  {renderedHtml && (
+                    <button
+                      type="button"
+                      onClick={() => setShowHtmlPreview((v) => !v)}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer"
+                    >
+                      <Eye size={12} />
+                      <span>{showHtmlPreview ? 'Edit Plain Text' : 'View Rendered HTML'}</span>
+                    </button>
+                  )}
+                </div>
+
+                {showHtmlPreview && renderedHtml ? (
+                  <div className="space-y-2">
+                    <TemplatePreview
+                      html={renderedHtml}
+                      text={body}
+                      subject={subject}
+                      height={320}
+                    />
+                    <p className="text-[11px] text-slate-500">
+                      HTML templates cannot be sent directly via <code className="font-mono">mailto:</code> links. Use <strong>Copy Rich Text</strong> to paste formatted HTML into Gmail/Outlook, or <strong>Download HTML</strong>.
+                    </p>
+                  </div>
+                ) : (
+                  <textarea
+                    rows={7}
+                    value={body}
+                    onChange={(e) => {
+                      setBody(e.target.value)
+                      setSentIdempotencyKey(createIdempotencyKey())
+                    }}
+                    placeholder={`Hi ${prospect.contactName ? prospect.contactName.split(' ')[0] : 'there'},\n\nI noticed your article on ${prospect.domain}...`}
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs text-slate-800 leading-relaxed focus:ring-2 focus:ring-indigo-500 outline-none resize-y font-sans"
+                  />
+                )}
               </div>
             </div>
 
-            {/* Composer Action Buttons: Copy, Open in mail app, Mark as sent */}
+            {/* Composer Action Buttons: Copy, Copy Rich Text, Download HTML, Open in mail app, Mark as sent */}
             <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -991,6 +1056,52 @@ export default function ProspectDetail() {
                     </>
                   )}
                 </button>
+
+                {renderedHtml && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const ok = await copyRichText(renderedHtml, body)
+                        if (ok) {
+                          setCopiedRich(true)
+                          setTimeout(() => setCopiedRich(false), 1800)
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      {copiedRich ? (
+                        <>
+                          <Check size={14} className="text-emerald-600" />
+                          <span className="text-emerald-700">Copied Rich Text</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={14} />
+                          <span>Copy Rich Text</span>
+                        </>
+                      )}
+                    </button>
+
+                    {selectedTemplateId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const tpl = templates.find((t) => t._id === selectedTemplateId)
+                          downloadTemplateHtmlFile(
+                            selectedTemplateId,
+                            tpl?.slug || tpl?.name || prospect.domain,
+                            prospect._id
+                          )
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        <Download size={14} />
+                        <span>Download HTML</span>
+                      </button>
+                    )}
+                  </>
+                )}
 
                 <a
                   href={mailtoHref}

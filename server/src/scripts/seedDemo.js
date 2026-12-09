@@ -29,6 +29,7 @@ import Link from '../models/Link.js';
 import Blacklist from '../models/Blacklist.js';
 import Dataset from '../models/Dataset.js';
 import DatasetRow from '../models/DatasetRow.js';
+import { seedSystemTemplates } from '../seed/seedTemplates.js';
 
 const DEMO_EMAIL = process.env.SEED_EMAIL || 'demo@outreachtracker.io';
 const DEMO_PASSWORD = process.env.SEED_PASSWORD || 'DemoPass123!';
@@ -135,29 +136,42 @@ async function seed() {
     status: 'active',
   });
 
-  // 4. 3 Email Templates
+  // 4. Seed 14 Predefined System Templates + 3 Workspace Email Templates
+  await seedSystemTemplates();
   const templates = await EmailTemplate.insertMany([
     {
       workspace: workspaceId,
+      kind: 'user',
       name: 'Guest Post Pitch — Editorial',
+      category: 'guest_post',
       campaignType: 'guest_post',
+      style: 'plain',
       subject: 'Guest article idea for {{domain}}',
+      text: 'Hi {{first_name}},\n\nI have been following {{domain}} and really enjoyed your recent coverage.\n\nI would love to contribute an original deep-dive guide that complements {{client_name}} and fits your editorial audience.\n\nHappy to share 3 topic outlines if you are open to guest contributions.\n\nBest,\n{{my_name}}',
       body: 'Hi {{first_name}},\n\nI have been following {{domain}} and really enjoyed your recent coverage.\n\nI would love to contribute an original deep-dive guide that complements {{client_name}} and fits your editorial audience.\n\nHappy to share 3 topic outlines if you are open to guest contributions.\n\nBest,\n{{my_name}}',
       stats: { used: 18, replied: 6 },
     },
     {
       workspace: workspaceId,
+      kind: 'user',
       name: 'Follow-Up #1 — Gentle Bump',
-      campaignType: 'guest_post',
+      category: 'follow_up',
+      campaignType: 'follow_up',
+      style: 'plain',
       subject: 'Re: Guest article idea for {{domain}}',
+      text: 'Hi {{first_name}},\n\nJust floating this back to the top of your inbox in case it got buried. Would love to send over those topic drafts for {{domain}} whenever you have a moment.\n\nThanks,\n{{my_name}}',
       body: 'Hi {{first_name}},\n\nJust floating this back to the top of your inbox in case it got buried. Would love to send over those topic drafts for {{domain}} whenever you have a moment.\n\nThanks,\n{{my_name}}',
       stats: { used: 9, replied: 3 },
     },
     {
       workspace: workspaceId,
+      kind: 'user',
       name: 'Resource Page Addition',
+      category: 'resource_page',
       campaignType: 'resource_page',
+      style: 'plain',
       subject: 'Resource suggestion for {{domain}}',
+      text: 'Hi {{first_name}},\n\nI noticed your resource roundup at {{page_url}} and thought our free benchmark guide ({{target_url}}) might be a useful reference for your readers.\n\nEither way, keep up the great list!\n\nCheers,\n{{my_name}}',
       body: 'Hi {{first_name}},\n\nI noticed your resource roundup at {{page_url}} and thought our free benchmark guide ({{target_url}}) might be a useful reference for your readers.\n\nEither way, keep up the great list!\n\nCheers,\n{{my_name}}',
       stats: { used: 12, replied: 4 },
     },

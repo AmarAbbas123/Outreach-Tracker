@@ -8,7 +8,7 @@
     "start": "node --env-file=.env server.js",
     "dev": "node --env-file=.env --watch server.js",
     "seed": "node --env-file=.env src/scripts/seedDemo.js",
-    "test": "node --test tests/cleaning.test.js tests/api.test.js"
+    "test": "node --test tests/cleaning.test.js tests/api.test.js tests/templates.test.js"
   },
   "dependencies": {
     "@google/genai": "^3.3.0",
@@ -20,6 +20,7 @@
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
+    "html-to-text": "^10.0.1",
     "ipaddr.js": "^2.5.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5",
@@ -27,6 +28,7 @@
     "multer": "^2.5.0",
     "papaparse": "^5.7.1",
     "robots-parser": "^3.0.1",
+    "sanitize-html": "^2.18.2",
     "tldts": "^7.5.4",
     "xlsx": "^0.18.5",
     "zod": "^3.24.1"

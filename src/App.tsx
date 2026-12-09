@@ -19,6 +19,7 @@ import Prospects from './pages/Prospects'
 import ProspectDetail from './pages/ProspectDetail'
 import Pipeline from './pages/Pipeline'
 import Templates from './pages/Templates'
+import TemplateEditor from './pages/TemplateEditor'
 import Tasks from './pages/Tasks'
 import Links from './pages/Links'
 import Reports from './pages/Reports'
@@ -69,6 +70,8 @@ export default function App() {
                 <Route path="prospects/:id" element={<ProspectDetail />} />
                 <Route path="pipeline" element={<Pipeline />} />
                 <Route path="templates" element={<Templates />} />
+                <Route path="templates/new" element={<TemplateEditor />} />
+                <Route path="templates/:id/edit" element={<TemplateEditor />} />
                 <Route path="tasks" element={<Tasks />} />
                 <Route path="links" element={<Links />} />
                 <Route path="reports" element={<Reports />} />

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{subject}}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f5f7;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{preheader}}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f5f7;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background-color:#ffffff;border-radius:6px;">
+          <tr>
+            <td style="padding:32px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#222222;">
+              <p style="margin:0 0 16px;">Hi {{first_name}},</p>
+              <p style="margin:0 0 16px;">Really enjoyed your piece on {{domain}}: {{page_url}}.</p>
+              <p style="margin:0 0 16px;">In the section where you discuss best practices, our latest benchmark study for {{client_name}} adds supporting real-world metrics that your readers might appreciate.</p>
+              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0;">
+                <tr>
+                  <td style="background-color:#2f5496;border-radius:4px;">
+                    <a href="{{target_url}}" style="display:inline-block;padding:12px 22px;font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#ffffff;text-decoration:none;">View Benchmark Data</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0;">Open to including it as a citation? Happy to reciprocate or collaborate.<br><br>Best,<br>{{my_name}}</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 32px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#777777;border-top:1px solid #eeeeee;">
+              Don't want follow-ups? <a href="{{unsubscribe_url}}" style="color:#777777;">Opt out here</a>.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
