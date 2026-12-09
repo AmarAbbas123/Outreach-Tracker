@@ -19,8 +19,17 @@ import {
   Download,
   Trash2,
   ExternalLink,
+  Ban,
+  Tag,
+  Edit2,
+  Search,
+  Plus,
+  X,
+  AlertTriangle,
 } from 'lucide-react'
-import api from '../api/client'
+import { useNavigate } from 'react-router-dom'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import api, { setAccessToken } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 
 interface ApiKeysState {
@@ -54,11 +63,32 @@ const timezones = [
   { value: 'Australia/Sydney', label: 'Australia/Sydney (AEST/AEDT - UTC+10/+11)' },
 ]
 
+interface BlacklistEntry {
+  _id: string
+  domain: string
+  reason?: string
+  createdAt: string
+}
+
+interface TagItem {
+  tag: string
+  count: number
+}
+
 export default function Settings() {
-  const { user, updateUser } = useAuth()
+  const { user, updateUser, logout } = useAuth()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   const [activeTab, setActiveTab] = useState<
-    'profile' | 'outreach' | 'security' | 'workspace' | 'integrations' | 'notifications'
+    | 'profile'
+    | 'outreach'
+    | 'blacklist'
+    | 'tags'
+    | 'security'
+    | 'workspace'
+    | 'integrations'
+    | 'notifications'
   >('profile')
 
   // Profile Form State
@@ -115,6 +145,162 @@ export default function Settings() {
   const [successMsg, setSuccessMsg] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
   const [apiKeySuccess, setApiKeySuccess] = useState('')
+
+  // Blacklist Tab State
+  const [blacklistSearch, setBlacklistSearch] = useState('')
+  const [newBlacklistDomain, setNewBlacklistDomain] = useState('')
+  const [newBlacklistReason, setNewBlacklistReason] = useState('')
+
+  // Tags Manager State
+  const [tagSearch, setTagSearch] = useState('')
+  const [editingTag, setEditingTag] = useState<string | null>(null)
+  const [renameTagValue, setRenameTagValue] = useState('')
+  const [tagToDelete, setTagToDelete] = useState<TagItem | null>(null)
+
+  // Export & Delete Account State
+  const [exportEntity, setExportEntity] = useState('all')
+  const [exportingFormat, setExportingFormat] = useState<'json' | 'csv' | null>(null)
+  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false)
+  const [deletePassword, setDeletePassword] = useState('')
+  const [deleteAccountError, setDeleteAccountError] = useState('')
+
+  // Blacklist Queries & Mutations
+  const { data: blacklistEntries = [], isLoading: blacklistLoading } = useQuery<BlacklistEntry[]>({
+    queryKey: ['settings-blacklist', blacklistSearch],
+    queryFn: async () => {
+      const params: Record<string, string> = {}
+      if (blacklistSearch.trim()) params.q = blacklistSearch.trim()
+      const res = await api.get('/blacklist', { params })
+      return res.data?.data?.blacklist || []
+    },
+    enabled: activeTab === 'blacklist',
+  })
+
+  const addBlacklistMutation = useMutation({
+    mutationFn: async (payload: { domain: string; reason: string }) => {
+      const res = await api.post('/blacklist', payload)
+      return res.data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['settings-blacklist'] })
+      setNewBlacklistDomain('')
+      setNewBlacklistReason('')
+      setSuccessMsg('Domain added to workspace blacklist.')
+    },
+    onError: (err: any) => {
+      setErrorMsg(err.response?.data?.message || 'Failed to blacklist domain.')
+    },
+  })
+
+  const removeBlacklistMutation = useMutation({
+    mutationFn: async (entryId: string) => {
+      await api.delete(`/blacklist/${entryId}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['settings-blacklist'] })
+      setSuccessMsg('Domain removed from blacklist.')
+    },
+    onError: (err: any) => {
+      setErrorMsg(err.response?.data?.message || 'Failed to remove domain from blacklist.')
+    },
+  })
+
+  // Tags Queries & Mutations
+  const { data: tagsList = [], isLoading: tagsLoading } = useQuery<TagItem[]>({
+    queryKey: ['settings-tags'],
+    queryFn: async () => {
+      const res = await api.get('/settings/tags')
+      return res.data?.data?.tags || []
+    },
+    enabled: activeTab === 'tags',
+  })
+
+  const renameTagMutation = useMutation({
+    mutationFn: async ({ oldTag, newTag }: { oldTag: string; newTag: string }) => {
+      const res = await api.patch('/settings/tags/rename', { oldTag, newTag })
+      return res.data
+    },
+    onSuccess: (_res, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['settings-tags'] })
+      queryClient.invalidateQueries({ queryKey: ['prospects'] })
+      queryClient.invalidateQueries({ queryKey: ['pipeline-prospects'] })
+      setEditingTag(null)
+      setRenameTagValue('')
+      setSuccessMsg(`Renamed tag "${vars.oldTag}" to "${vars.newTag}".`)
+    },
+    onError: (err: any) => {
+      setErrorMsg(err.response?.data?.message || 'Failed to rename tag.')
+    },
+  })
+
+  const deleteTagMutation = useMutation({
+    mutationFn: async (tag: string) => {
+      const res = await api.post('/settings/tags/delete', { tag })
+      return res.data
+    },
+    onSuccess: (_res, tag) => {
+      queryClient.invalidateQueries({ queryKey: ['settings-tags'] })
+      queryClient.invalidateQueries({ queryKey: ['prospects'] })
+      queryClient.invalidateQueries({ queryKey: ['pipeline-prospects'] })
+      setTagToDelete(null)
+      setSuccessMsg(`Removed tag "${tag}" from all prospects.`)
+    },
+    onError: (err: any) => {
+      setErrorMsg(err.response?.data?.message || 'Failed to delete tag.')
+    },
+  })
+
+  const deleteAccountMutation = useMutation({
+    mutationFn: async (password: string) => {
+      const res = await api.delete('/settings/account', { data: { password } })
+      return res.data
+    },
+    onSuccess: async () => {
+      setAccessToken('')
+      try {
+        await logout()
+      } catch {
+        // ignore if already cleared on server
+      }
+      navigate('/login')
+    },
+    onError: (err: any) => {
+      setDeleteAccountError(
+        err.response?.data?.message || 'Failed to delete account. Verify your password.'
+      )
+    },
+  })
+
+  const handleExportWorkspace = async (format: 'json' | 'csv') => {
+    try {
+      setExportingFormat(format)
+      const params: Record<string, string> = { format }
+      if (format === 'csv') params.entity = exportEntity
+      const res = await api.get('/settings/export', {
+        params,
+        responseType: 'blob',
+      })
+      const mime = format === 'json' ? 'application/json' : 'text/csv;charset=utf-8;'
+      const blob = new Blob([res.data], { type: mime })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      const dateStr = new Date().toISOString().substring(0, 10)
+      a.href = url
+      a.download =
+        format === 'json'
+          ? `outreach-workspace-${dateStr}.json`
+          : `outreach-workspace-${exportEntity}-${dateStr}.csv`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+      setSuccessMsg(`Workspace ${format.toUpperCase()} export downloaded.`)
+    } catch {
+      setErrorMsg(`Failed to export workspace data as ${format.toUpperCase()}.`)
+    } finally {
+      setExportingFormat(null)
+    }
+  }
 
   // Sync state when user object updates
   useEffect(() => {
@@ -222,8 +408,10 @@ export default function Settings() {
   const tabs = [
     { id: 'profile', label: 'Profile & Account', icon: UserIcon },
     { id: 'outreach', label: 'Email & Outreach Defaults', icon: Mail },
+    { id: 'blacklist', label: 'Domain Blacklist', icon: Ban },
+    { id: 'tags', label: 'Tags Manager', icon: Tag },
     { id: 'security', label: 'Security & Password', icon: Lock },
-    { id: 'workspace', label: 'Workspace & Plan', icon: Building2 },
+    { id: 'workspace', label: 'Workspace & Export', icon: Building2 },
     { id: 'integrations', label: 'API Keys & Connectors', icon: Key },
     { id: 'notifications', label: 'Notifications', icon: Bell },
   ] as const
@@ -502,6 +690,271 @@ export default function Settings() {
             </div>
           )}
 
+          {/* ─── Tab 3A: Domain Blacklist ────────────────────────────────────────── */}
+          {activeTab === 'blacklist' && (
+            <div className="bg-white rounded-2xl border border-gray-200/80 p-5 sm:p-6 shadow-2xs space-y-6">
+              <div>
+                <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <Ban size={16} className="text-rose-500" />
+                  <span>Workspace Domain Blacklist</span>
+                </h3>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  Blocked domains are automatically skipped during CSV imports, Data Cleaning sends, and web scraping.
+                </p>
+              </div>
+
+              {/* Add Blacklist Form */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (!newBlacklistDomain.trim()) return
+                  addBlacklistMutation.mutate({
+                    domain: newBlacklistDomain.trim(),
+                    reason: newBlacklistReason.trim(),
+                  })
+                }}
+                className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
+              >
+                <div className="sm:col-span-5">
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Domain or URL <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newBlacklistDomain}
+                    onChange={(e) => setNewBlacklistDomain(e.target.value)}
+                    placeholder="e.g. spamdomain.com"
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Reason (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={newBlacklistReason}
+                    onChange={(e) => setNewBlacklistReason(e.target.value)}
+                    placeholder="e.g. Competitor, PBN, Opted out"
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <button
+                    type="submit"
+                    disabled={addBlacklistMutation.isPending || !newBlacklistDomain.trim()}
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-900 hover:bg-rose-600 text-white text-xs font-medium rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
+                  >
+                    <Plus size={14} />
+                    <span>{addBlacklistMutation.isPending ? 'Adding...' : 'Block'}</span>
+                  </button>
+                </div>
+              </form>
+
+              {/* Search Blacklist */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="relative flex-1 max-w-xs">
+                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={blacklistSearch}
+                    onChange={(e) => setBlacklistSearch(e.target.value)}
+                    placeholder="Filter blacklisted domains..."
+                    className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
+                  />
+                </div>
+                <span className="text-xs text-slate-500 font-medium">
+                  {blacklistEntries.length} blocked {blacklistEntries.length === 1 ? 'domain' : 'domains'}
+                </span>
+              </div>
+
+              {/* Blacklist Table */}
+              {blacklistLoading ? (
+                <div className="py-8 text-center text-xs text-slate-400 animate-pulse">
+                  Loading blacklist...
+                </div>
+              ) : blacklistEntries.length === 0 ? (
+                <div className="py-10 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                  <Ban size={24} className="text-slate-300 mx-auto mb-2" />
+                  <p className="text-xs font-semibold text-slate-700">No domains blacklisted yet</p>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Add domains above to prevent them from being added or imported.
+                  </p>
+                </div>
+              ) : (
+                <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
+                  {blacklistEntries.map((item) => (
+                    <div
+                      key={item._id}
+                      className="px-4 py-3 flex items-center justify-between gap-4 hover:bg-slate-50 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-900 font-mono truncate">{item.domain}</p>
+                        <p className="text-[11px] text-slate-500 truncate">
+                          {item.reason || 'No reason specified'} · Added{' '}
+                          {new Date(item.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={removeBlacklistMutation.isPending}
+                        onClick={() => removeBlacklistMutation.mutate(item._id)}
+                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                        title="Remove from blacklist"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ─── Tab 3B: Tags Manager ───────────────────────────────────────────── */}
+          {activeTab === 'tags' && (
+            <div className="bg-white rounded-2xl border border-gray-200/80 p-5 sm:p-6 shadow-2xs space-y-6">
+              <div>
+                <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                  <Tag size={16} className="text-indigo-600" />
+                  <span>Workspace Tags Manager</span>
+                </h3>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  Rename or delete tags across all prospects in your Outreach Database.
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <div className="relative flex-1 max-w-xs">
+                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={tagSearch}
+                    onChange={(e) => setTagSearch(e.target.value)}
+                    placeholder="Search tags..."
+                    className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
+                  />
+                </div>
+                <span className="text-xs text-slate-500 font-medium">
+                  {tagsList.length} unique {tagsList.length === 1 ? 'tag' : 'tags'}
+                </span>
+              </div>
+
+              {tagsLoading ? (
+                <div className="py-8 text-center text-xs text-slate-400 animate-pulse">
+                  Scanning prospect tags...
+                </div>
+              ) : (
+                (() => {
+                  const filteredTags = tagsList.filter((t) =>
+                    tagSearch.trim()
+                      ? t.tag.toLowerCase().includes(tagSearch.trim().toLowerCase())
+                      : true
+                  )
+                  if (filteredTags.length === 0) {
+                    return (
+                      <div className="py-10 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                        <Tag size={24} className="text-slate-300 mx-auto mb-2" />
+                        <p className="text-xs font-semibold text-slate-700">No tags found</p>
+                        <p className="text-[11px] text-slate-400 mt-1">
+                          Add tags to prospects in the Outreach Database to organize and manage them here.
+                        </p>
+                      </div>
+                    )
+                  }
+                  return (
+                    <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
+                      {filteredTags.map((t) => {
+                        const isEditing = editingTag === t.tag
+                        return (
+                          <div
+                            key={t.tag}
+                            className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 text-xs"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                              {isEditing ? (
+                                <form
+                                  onSubmit={(e) => {
+                                    e.preventDefault()
+                                    if (!renameTagValue.trim() || renameTagValue.trim() === t.tag) {
+                                      setEditingTag(null)
+                                      return
+                                    }
+                                    renameTagMutation.mutate({
+                                      oldTag: t.tag,
+                                      newTag: renameTagValue.trim(),
+                                    })
+                                  }}
+                                  className="flex items-center gap-2 flex-1 max-w-sm"
+                                >
+                                  <input
+                                    type="text"
+                                    autoFocus
+                                    value={renameTagValue}
+                                    onChange={(e) => setRenameTagValue(e.target.value)}
+                                    className="flex-1 px-2.5 py-1 border border-indigo-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
+                                  />
+                                  <button
+                                    type="submit"
+                                    disabled={renameTagMutation.isPending}
+                                    className="px-2.5 py-1 bg-indigo-600 text-white rounded-lg text-[11px] font-semibold hover:bg-indigo-700 cursor-pointer"
+                                  >
+                                    Save
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingTag(null)}
+                                    className="px-2 py-1 border border-slate-200 rounded-lg text-[11px] text-slate-600 hover:bg-slate-100 cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                </form>
+                              ) : (
+                                <>
+                                  <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">
+                                    {t.tag}
+                                  </span>
+                                  <span className="text-[11px] text-slate-400">
+                                    {t.count} {t.count === 1 ? 'prospect' : 'prospects'}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+
+                            {!isEditing && (
+                              <div className="flex items-center gap-1 self-end sm:self-center">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingTag(t.tag)
+                                    setRenameTagValue(t.tag)
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
+                                >
+                                  <Edit2 size={12} />
+                                  <span>Rename</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setTagToDelete(t)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                                >
+                                  <Trash2 size={12} />
+                                  <span>Delete</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )
+                })()
+              )}
+            </div>
+          )}
+
           {/* ─── Tab 3: Security & Password ─────────────────────────────────────── */}
           {activeTab === 'security' && (
             <div className="bg-white rounded-2xl border border-gray-200/80 p-5 sm:p-6 shadow-2xs space-y-6">
@@ -631,35 +1084,77 @@ export default function Settings() {
               </div>
 
               {/* Data Export Action */}
-              <div className="pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h4 className="text-xs font-medium text-gray-800">Export Workspace Data</h4>
-                  <p className="text-[11px] text-gray-400">
-                    Download full archives of your campaigns, prospects, and won links.
-                  </p>
+              <div className="pt-4 border-t border-gray-100 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h4 className="text-xs font-semibold text-gray-800">Export All Workspace Data</h4>
+                    <p className="text-[11px] text-gray-400">
+                      Download complete archives of your clients, campaigns, prospects, emails, tasks, won links, and blacklist.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={exportingFormat !== null}
+                    onClick={() => handleExportWorkspace('json')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 text-gray-700 text-xs font-semibold hover:bg-gray-50 transition-colors shadow-2xs shrink-0 cursor-pointer disabled:opacity-50"
+                  >
+                    <Download size={13} className="text-indigo-600" />
+                    <span>{exportingFormat === 'json' ? 'Exporting JSON...' : 'Export Full JSON'}</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const data = {
-                      user: { name, email, timezone },
-                      exportedAt: new Date().toISOString(),
-                    }
-                    const blob = new Blob([JSON.stringify(data, null, 2)], {
-                      type: 'application/json',
-                    })
-                    const url = URL.createObjectURL(blob)
-                    const a = document.createElement('a')
-                    a.href = url
-                    a.download = `workspace-backup-${new Date().toISOString().substring(0, 10)}.json`
-                    a.click()
-                    URL.revokeObjectURL(url)
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 text-gray-700 text-xs font-medium hover:bg-gray-50 transition-colors shadow-2xs shrink-0"
-                >
-                  <Download size={13} className="text-indigo-600" />
-                  <span>Download Backup JSON</span>
-                </button>
+
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="font-medium text-slate-700">CSV Export Scope:</span>
+                    <select
+                      value={exportEntity}
+                      onChange={(e) => setExportEntity(e.target.value)}
+                      className="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white text-xs text-slate-700 font-medium focus:ring-2 focus:ring-indigo-500 outline-none"
+                    >
+                      <option value="all">All Workspace Records</option>
+                      <option value="prospects">Prospects Only</option>
+                      <option value="links">Won Links Only</option>
+                      <option value="campaigns">Campaigns Only</option>
+                      <option value="clients">Clients Only</option>
+                    </select>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={exportingFormat !== null}
+                    onClick={() => handleExportWorkspace('csv')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold transition-colors shadow-2xs shrink-0 cursor-pointer disabled:opacity-50"
+                  >
+                    <Download size={13} />
+                    <span>{exportingFormat === 'csv' ? 'Exporting CSV...' : 'Download CSV'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Danger Zone: Delete Account */}
+              <div className="pt-4 border-t border-rose-100">
+                <div className="p-4 rounded-xl bg-rose-50/50 border border-rose-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h4 className="text-xs font-bold text-rose-800 flex items-center gap-1.5">
+                      <AlertTriangle size={14} className="text-rose-600" />
+                      <span>Danger Zone — Delete Account</span>
+                    </h4>
+                    <p className="text-[11px] text-rose-700/80 mt-0.5">
+                      Permanently delete your user account and all associated workspace data. This action cannot be undone.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeletePassword('')
+                      setDeleteAccountError('')
+                      setShowDeleteAccountModal(true)
+                    }}
+                    className="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition-colors shrink-0 cursor-pointer"
+                  >
+                    Delete Account
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -868,6 +1363,124 @@ export default function Settings() {
           )}
         </div>
       </div>
+
+      {/* Delete Tag Confirmation Modal */}
+      {tagToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/40 backdrop-blur-xs"
+            onClick={() => setTagToDelete(null)}
+          />
+          <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900">Remove Tag Workspace-Wide?</h3>
+              <button
+                type="button"
+                onClick={() => setTagToDelete(null)}
+                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              This will remove the tag <strong>&ldquo;{tagToDelete.tag}&rdquo;</strong> from{' '}
+              <strong>{tagToDelete.count}</strong> prospect{tagToDelete.count === 1 ? '' : 's'}. The prospects themselves will not be deleted.
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setTagToDelete(null)}
+                className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleteTagMutation.isPending}
+                onClick={() => deleteTagMutation.mutate(tagToDelete.tag)}
+                className="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+              >
+                {deleteTagMutation.isPending ? 'Removing...' : 'Remove Tag'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Account Confirmation Modal */}
+      {showDeleteAccountModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/40 backdrop-blur-xs"
+            onClick={() => setShowDeleteAccountModal(false)}
+          />
+          <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-rose-700 flex items-center gap-2">
+                <AlertTriangle size={18} />
+                <span>Permanently Delete Account</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowDeleteAccountModal(false)}
+                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              This will permanently erase your user account and all workspace data (clients, campaigns, prospects, emails, tasks, won links, and blacklist). We recommend exporting a JSON or CSV backup first.
+            </p>
+
+            {deleteAccountError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                {deleteAccountError}
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (!deletePassword) return
+                deleteAccountMutation.mutate(deletePassword)
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Enter Your Current Password to Confirm
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-rose-500 outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteAccountModal(false)}
+                  className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={deleteAccountMutation.isPending || !deletePassword}
+                  className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer"
+                >
+                  {deleteAccountMutation.isPending ? 'Deleting Account...' : 'Delete Everything'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -11,6 +11,8 @@ import taskRoutes from './task.routes.js';
 import linkRoutes from './link.routes.js';
 import reportRoutes from './report.routes.js';
 import notificationRoutes from './notification.routes.js';
+import blacklistRoutes from './blacklist.routes.js';
+import settingsRoutes from './settings.routes.js';
 
 const router = Router();
 
@@ -26,6 +28,8 @@ router.use('/tasks', taskRoutes);
 router.use('/links', linkRoutes);
 router.use('/reports', reportRoutes);
 router.use('/notifications', notificationRoutes);
+router.use('/blacklist', blacklistRoutes);
+router.use('/settings', settingsRoutes);
 
 // Health check endpoint
 router.get('/health', (req, res) => {
