@@ -15,6 +15,7 @@ import {
 import {
   listProspects,
   getProspectLists,
+  downloadImportTemplate,
   createProspect,
   getProspect,
   updateProspect,
@@ -36,14 +37,18 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB limit
   fileFilter: (req, file, cb) => {
+    const name = (file.originalname || '').toLowerCase();
     if (
       file.mimetype === 'text/csv' ||
       file.mimetype === 'application/vnd.ms-excel' ||
-      file.originalname.endsWith('.csv')
+      file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
+      name.endsWith('.csv') ||
+      name.endsWith('.xlsx') ||
+      name.endsWith('.xls')
     ) {
       cb(null, true);
     } else {
-      cb(new Error('Only .csv files are allowed.'));
+      cb(new Error('Only .csv, .xlsx, or .xls files are allowed.'));
     }
   },
 });
@@ -52,6 +57,7 @@ router.use(requireAuth);
 
 router.get('/', listProspects);
 router.get('/lists', getProspectLists);
+router.get('/template', downloadImportTemplate);
 router.post('/', validate(createProspectSchema), createProspect);
 router.post('/bulk', validate(bulkActionSchema), bulkAction);
 router.post('/import', upload.single('file'), importCSV);

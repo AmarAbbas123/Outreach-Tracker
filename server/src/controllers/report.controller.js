@@ -2,6 +2,7 @@ import Prospect from '../models/Prospect.js';
 import Link from '../models/Link.js';
 import Campaign from '../models/Campaign.js';
 import Client from '../models/Client.js';
+import EmailLog from '../models/EmailLog.js';
 import Papa from 'papaparse';
 
 // Helper: Parse date range to a start Date
@@ -326,8 +327,24 @@ export const getReportData = async (req, res, next) => {
 
     const timelineStart = new Date(Date.now() - daysToShow * 24 * 60 * 60 * 1000);
 
-    // Group prospects by creation date and status history in this window
-    const [timelineProspects, timelineLinks] = await Promise.all([
+    let scopedProspectIds = null;
+    if (campaignIds.length > 0) {
+      const scopedDocs = await Prospect.find({
+        workspace: workspaceId,
+        campaign: { $in: campaignIds },
+      })
+        .select('_id')
+        .lean();
+      scopedProspectIds = scopedDocs.map((p) => p._id);
+    }
+
+    const emailMatch = {
+      workspace: workspaceId,
+      ...(scopedProspectIds !== null ? { prospect: { $in: scopedProspectIds } } : {}),
+    };
+
+    // Group prospects, EmailLogs, and Links in this window + fetch recent replies
+    const [timelineProspects, timelineEmails, timelineLinks, recentReplies] = await Promise.all([
       Prospect.aggregate([
         {
           $match: {
@@ -369,6 +386,25 @@ export const getReportData = async (req, res, next) => {
           },
         },
       ]),
+      EmailLog.aggregate([
+        {
+          $match: {
+            ...emailMatch,
+            loggedAt: { $gte: timelineStart },
+          },
+        },
+        {
+          $group: {
+            _id: { $substr: [{ $dateToString: { date: '$loggedAt' } }, 0, 10] },
+            sent: {
+              $sum: { $cond: [{ $eq: ['$direction', 'outbound'] }, 1, 0] },
+            },
+            replies: {
+              $sum: { $cond: [{ $eq: ['$direction', 'inbound'] }, 1, 0] },
+            },
+          },
+        },
+      ]),
       Link.aggregate([
         {
           $match: {
@@ -386,18 +422,35 @@ export const getReportData = async (req, res, next) => {
           },
         },
       ]),
+      EmailLog.find({
+        ...emailMatch,
+        direction: 'inbound',
+        ...(startDate ? { loggedAt: { $gte: startDate } } : {}),
+      })
+        .populate({
+          path: 'prospect',
+          select: 'domain contactName contactEmail status campaign',
+          populate: { path: 'campaign', select: 'name' },
+        })
+        .populate('template', 'name')
+        .sort({ loggedAt: -1 })
+        .limit(6)
+        .lean(),
     ]);
 
     const timelineMap = new Map();
     timelineProspects.forEach((t) => timelineMap.set(t._id, t));
+    const emailTimelineMap = new Map();
+    timelineEmails.forEach((e) => emailTimelineMap.set(e._id, e));
     const linkTimelineMap = new Map();
     timelineLinks.forEach((l) => linkTimelineMap.set(l._id, l));
 
     activityTimeline.forEach((point) => {
       const pEntry = timelineMap.get(point.date);
+      const eEntry = emailTimelineMap.get(point.date);
       const lEntry = linkTimelineMap.get(point.date);
-      point.sent = pEntry ? pEntry.sent : 0;
-      point.replies = pEntry ? pEntry.replies : 0;
+      point.sent = Math.max(eEntry ? eEntry.sent : 0, pEntry ? pEntry.sent : 0);
+      point.replies = Math.max(eEntry ? eEntry.replies : 0, pEntry ? pEntry.replies : 0);
       point.won = (lEntry ? lEntry.won : 0) || (pEntry ? pEntry.won : 0);
     });
 
@@ -539,6 +592,7 @@ export const getReportData = async (req, res, next) => {
         funnel,
         stages,
         activityTimeline,
+        recentReplies,
         linkBreakdown,
         campaignPerformance,
       },

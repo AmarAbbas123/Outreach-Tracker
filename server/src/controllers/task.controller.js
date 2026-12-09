@@ -1,24 +1,52 @@
 import Task from '../models/Task.js';
 import Prospect from '../models/Prospect.js';
 
+// Helper to convert a wall-clock date/time in an IANA timezone to its exact UTC Date
+const zonedTimeToUtc = (year, month, day, hour, minute, second, ms, tz) => {
+  const utcGuess = Date.UTC(year, month - 1, day, hour, minute, second, ms);
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date(utcGuess));
+
+  const getPart = (type) => parseInt(parts.find((p) => p.type === type)?.value || '0', 10);
+  const tzHour = getPart('hour') % 24;
+  const tzAsUtc = Date.UTC(
+    getPart('year'),
+    getPart('month') - 1,
+    getPart('day'),
+    tzHour,
+    getPart('minute'),
+    getPart('second'),
+    ms
+  );
+  const offsetMs = tzAsUtc - utcGuess;
+  return new Date(utcGuess - offsetMs);
+};
+
 // Helper to calculate Start and End of "Today" based on user's timezone
 const getTodayRange = (tz = 'UTC') => {
   try {
     const now = new Date();
-    const formatter = new Intl.DateTimeFormat('en-US', {
+    const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: tz,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
-    });
-    const parts = formatter.formatToParts(now);
-    const year = parts.find((p) => p.type === 'year')?.value;
-    const month = parts.find((p) => p.type === 'month')?.value;
-    const day = parts.find((p) => p.type === 'day')?.value;
+    }).formatToParts(now);
 
-    // Build ISO boundaries
-    const startOfToday = new Date(Date.UTC(parseInt(year, 10), parseInt(month, 10) - 1, parseInt(day, 10), 0, 0, 0, 0));
-    const endOfToday = new Date(Date.UTC(parseInt(year, 10), parseInt(month, 10) - 1, parseInt(day, 10), 23, 59, 59, 999));
+    const year = parseInt(parts.find((p) => p.type === 'year')?.value || '', 10);
+    const month = parseInt(parts.find((p) => p.type === 'month')?.value || '', 10);
+    const day = parseInt(parts.find((p) => p.type === 'day')?.value || '', 10);
+
+    const startOfToday = zonedTimeToUtc(year, month, day, 0, 0, 0, 0, tz);
+    const endOfToday = zonedTimeToUtc(year, month, day, 23, 59, 59, 999, tz);
     return { startOfToday, endOfToday };
   } catch {
     const startOfToday = new Date();

@@ -127,18 +127,34 @@ export default function Prospects() {
   const [bulkListInput, setBulkListInput] = useState('')
   const [showBulkListModal, setShowBulkListModal] = useState(false)
 
-  const handleDownloadFixedTemplate = () => {
-    const csvContent =
-      'domain,page_url,contact_name,contact_email,niche,list_name,country,dr,traffic,tags,notes\n' +
-      'example.com,https://example.com/write-for-us,Sam Lee,sam@example.com,Travel,Travel Sites,United Kingdom,45,12000,guest-post;travel,Accepts guest posts\n'
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.setAttribute('download', 'outreach_prospects_template.csv')
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
+  const handleDownloadFixedTemplate = async () => {
+    try {
+      const res = await api.get('/prospects/template', { responseType: 'blob' })
+      const blob = new Blob([res.data], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.setAttribute('download', 'outreach_prospects_template.xlsx')
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
+    } catch {
+      const csvContent =
+        'domain,page_url,contact_name,contact_email,niche,list_name,country,dr,traffic,tags,notes\n' +
+        'example.com,https://example.com/write-for-us,Sam Lee,sam@example.com,Travel,Travel Sites,United Kingdom,45,12000,guest-post;travel,Accepts guest posts\n'
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.setAttribute('download', 'outreach_prospects_template.csv')
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
+    }
   }
 
   // 1. Fetch Prospects
@@ -367,15 +383,15 @@ export default function Prospects() {
               <button
                 onClick={handleDownloadFixedTemplate}
                 className="flex items-center gap-1.5 px-3 py-2 border border-slate-200/90 bg-white text-slate-700 text-xs font-medium rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
-                title="Download CSV template for strict import"
+                title="Download Excel (.xlsx) template for strict import"
               >
-                <Download size={14} /> Download Template
+                <Download size={14} /> Download Template (.xlsx)
               </button>
               <button
                 onClick={() => setShowImportModal(true)}
                 className="flex items-center gap-1.5 px-3 py-2 border border-slate-200/90 bg-white text-slate-700 text-xs font-medium rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
               >
-                <Upload size={14} /> Import CSV
+                <Upload size={14} /> Import CSV / XLSX
               </button>
               <button
                 onClick={() => setShowAddModal(true)}
@@ -1689,7 +1705,7 @@ function ImportCSVModal({
             {/* File Drag & Drop / Input */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1">
-                Upload CSV File *
+                Upload CSV or Excel (.xlsx) File *
               </label>
               <div
                 onClick={() => fileInputRef.current?.click()}
@@ -1698,7 +1714,7 @@ function ImportCSVModal({
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".csv"
+                  accept=".csv,.xlsx,.xls"
                   className="hidden"
                   onChange={(e) => {
                     if (e.target.files && e.target.files[0]) {
@@ -1717,7 +1733,7 @@ function ImportCSVModal({
                 ) : (
                   <div>
                     <p className="text-sm font-medium text-gray-800">
-                      Click to browse or drag & drop CSV here
+                      Click to browse or drag &amp; drop CSV / XLSX here
                     </p>
                     <p className="text-xs text-gray-500 mt-1">Up to 5 MB (max 5,000 rows)</p>
                   </div>

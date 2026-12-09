@@ -1,4 +1,5 @@
 import Papa from 'papaparse';
+import * as XLSX from 'xlsx';
 import Prospect from '../models/Prospect.js';
 import Campaign from '../models/Campaign.js';
 import Blacklist from '../models/Blacklist.js';
@@ -445,7 +446,45 @@ export const bulkAction = async (req, res, next) => {
   }
 };
 
-// POST /prospects/import (CSV Upload)
+// GET /prospects/template (.xlsx download)
+export const downloadImportTemplate = async (_req, res, next) => {
+  try {
+    const sampleRows = [
+      {
+        domain: 'example.com',
+        page_url: 'https://example.com/write-for-us',
+        contact_name: 'Sam Lee',
+        contact_email: 'sam@example.com',
+        niche: 'Travel',
+        list_name: 'Travel Sites',
+        country: 'United Kingdom',
+        dr: 45,
+        traffic: 12000,
+        tags: 'guest-post;travel',
+        notes: 'Accepts guest posts',
+      },
+    ];
+
+    const worksheet = XLSX.utils.json_to_sheet(sampleRows);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Prospects');
+    const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename="outreach_prospects_template.xlsx"'
+    );
+    res.send(buffer);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// POST /prospects/import (CSV or XLSX Upload)
 export const importCSV = async (req, res, next) => {
   try {
     const { campaign, listName } = req.body;
@@ -456,7 +495,7 @@ export const importCSV = async (req, res, next) => {
     }
 
     if (!req.file) {
-      return res.status(400).json({ success: false, message: 'Please upload a CSV file.' });
+      return res.status(400).json({ success: false, message: 'Please upload a CSV or XLSX file.' });
     }
 
     // Verify campaign belongs to workspace
@@ -465,22 +504,41 @@ export const importCSV = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Invalid campaign selected.' });
     }
 
-    const csvContent = req.file.buffer.toString('utf-8');
-    const parsed = Papa.parse(csvContent, {
-      header: true,
-      skipEmptyLines: 'greedy',
-      transformHeader: (h) => h.trim().toLowerCase().replace(/[\s-]+/g, '_'),
-    });
+    const fileName = (req.file.originalname || '').toLowerCase();
+    let rawParsedRows = [];
 
-    if (parsed.errors && parsed.errors.length > 0 && parsed.data.length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Could not parse CSV file.',
-        errors: parsed.errors,
+    if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
+      const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+      const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+      rawParsedRows = jsonRows.map((row) => {
+        const normalizedObj = {};
+        Object.entries(row).forEach(([k, v]) => {
+          const cleanKey = String(k).trim().toLowerCase().replace(/[\s-]+/g, '_');
+          normalizedObj[cleanKey] = v !== undefined && v !== null ? String(v).trim() : '';
+        });
+        return normalizedObj;
       });
+    } else {
+      const csvContent = req.file.buffer.toString('utf-8');
+      const parsed = Papa.parse(csvContent, {
+        header: true,
+        skipEmptyLines: 'greedy',
+        transformHeader: (h) => h.trim().toLowerCase().replace(/[\s-]+/g, '_'),
+      });
+
+      if (parsed.errors && parsed.errors.length > 0 && parsed.data.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Could not parse CSV file.',
+          errors: parsed.errors,
+        });
+      }
+      rawParsedRows = parsed.data || [];
     }
 
-    const rows = parsed.data.slice(0, 5000); // Max 5000 rows as per spec
+    const rows = rawParsedRows.slice(0, 5000); // Max 5000 rows as per spec
 
     // Fetch existing blacklist for workspace
     const blacklists = await Blacklist.find({ workspace: workspaceId }).select('domain').lean();

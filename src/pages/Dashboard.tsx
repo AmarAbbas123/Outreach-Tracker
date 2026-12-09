@@ -15,6 +15,8 @@ import {
   Briefcase,
   Check,
   CheckCircle2,
+  Inbox,
+  BarChart3,
 } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api from '../api/client'
@@ -49,10 +51,34 @@ interface DashboardCampaign {
   } | null
 }
 
+interface ActivityPoint {
+  date: string
+  label: string
+  sent: number
+  replies: number
+  won: number
+}
+
+interface RecentReplyItem {
+  _id: string
+  subject: string
+  body: string
+  loggedAt: string
+  prospect?: {
+    _id: string
+    domain: string
+    contactName?: string
+    campaign?: { _id: string; name: string } | null
+  } | null
+}
+
+type DashboardRange = '7d' | '30d' | 'month' | 'all'
+
 export default function Dashboard() {
   const queryClient = useQueryClient()
   const { selectedClientId } = useClient()
 
+  const [range, setRange] = useState<DashboardRange>('all')
   const [taskTab, setTaskTab] = useState<'today' | 'overdue'>('today')
   const [quickTaskTitle, setQuickTaskTitle] = useState('')
   const [quickTaskError, setQuickTaskError] = useState<string | null>(null)
@@ -61,9 +87,11 @@ export default function Dashboard() {
 
   // Fetch live metrics from reports endpoint
   const { data: reportData, isLoading: isReportLoading } = useQuery({
-    queryKey: ['dashboard-metrics', selectedClientId],
+    queryKey: ['dashboard-metrics', selectedClientId, range],
     queryFn: async () => {
-      const url = selectedClientId ? `/reports?range=all&client=${selectedClientId}` : '/reports?range=all'
+      const url = selectedClientId
+        ? `/reports?range=${range}&client=${selectedClientId}`
+        : `/reports?range=${range}`
       const res = await api.get(url)
       return res.data?.data
     },
@@ -216,7 +244,10 @@ export default function Dashboard() {
     {
       label: 'Links Won',
       value: (kpis.linksWon ?? 0).toLocaleString(),
-      sub: `${kpis.winRate ?? 0}% of replies won`,
+      sub:
+        (kpis.totalSpend ?? 0) > 0
+          ? `$${kpis.totalSpend.toLocaleString()} spend · $${kpis.costPerLink ?? 0}/link`
+          : `${kpis.winRate ?? 0}% of replies won`,
       icon: Award,
       color: 'text-emerald-600',
       bg: 'bg-emerald-50',
@@ -321,6 +352,41 @@ export default function Dashboard() {
               <ArrowRight size={13} />
             </Link>
           </div>
+        </div>
+      </div>
+
+      {/* ─── Date Range Filter Toolbar ───────────────────────────────────────── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-xs font-medium text-slate-500">
+          Performance Snapshot ·{' '}
+          <span className="text-slate-700 font-semibold">
+            {kpis.totalSpend > 0
+              ? `$${kpis.totalSpend.toLocaleString()} total spend ($${kpis.costPerLink ?? 0} cost/link)`
+              : 'Free / organic placements'}
+          </span>
+        </p>
+        <div className="flex items-center gap-1 bg-white border border-slate-200/80 p-1 rounded-xl w-fit shadow-2xs">
+          {(
+            [
+              { key: '7d', label: '7 Days' },
+              { key: '30d', label: '30 Days' },
+              { key: 'month', label: 'This Month' },
+              { key: 'all', label: 'All Time' },
+            ] as const
+          ).map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              onClick={() => setRange(r.key)}
+              className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                range === r.key
+                  ? 'bg-indigo-600 text-white shadow-2xs'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              {r.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -589,6 +655,137 @@ export default function Dashboard() {
                 </Link>
               ))}
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ─── Activity Chart & Recent Replies ──────────────────────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Daily Activity Chart: Emails Sent vs Replies (7 cols) */}
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                <BarChart3 size={16} className="text-indigo-600" />
+                <span>Outreach Activity</span>
+              </h3>
+              <p className="text-xs text-gray-400">Daily emails sent and replies logged</p>
+            </div>
+            <div className="flex items-center gap-3 text-[11px] font-medium text-slate-600">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-indigo-500" />
+                Sent
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />
+                Replies
+              </span>
+            </div>
+          </div>
+
+          {(() => {
+            const timeline: ActivityPoint[] = reportData?.activityTimeline || []
+            const maxVal = Math.max(1, ...timeline.map((p) => Math.max(p.sent, p.replies)))
+            if (timeline.length === 0) {
+              return (
+                <div className="h-44 flex items-center justify-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
+                  No outreach activity in this window yet.
+                </div>
+              )
+            }
+            return (
+              <div className="space-y-2">
+                <div className="h-44 flex items-end gap-1.5 sm:gap-2 pt-4 pb-1 border-b border-slate-100">
+                  {timeline.map((pt) => {
+                    const sentH = pt.sent > 0 ? Math.max(8, Math.round((pt.sent / maxVal) * 100)) : 2
+                    const replyH =
+                      pt.replies > 0 ? Math.max(8, Math.round((pt.replies / maxVal) * 100)) : 0
+                    return (
+                      <div
+                        key={pt.date}
+                        className="flex-1 flex flex-col items-center justify-end h-full group relative"
+                        title={`${pt.label}: ${pt.sent} sent, ${pt.replies} replies`}
+                      >
+                        <div className="w-full flex items-end justify-center gap-0.5 h-full">
+                          <div
+                            className="w-1/2 max-w-[14px] rounded-t-md bg-indigo-500/90 group-hover:bg-indigo-600 transition-all"
+                            style={{ height: `${sentH}%` }}
+                          />
+                          {replyH > 0 && (
+                            <div
+                              className="w-1/2 max-w-[14px] rounded-t-md bg-emerald-500 group-hover:bg-emerald-600 transition-all"
+                              style={{ height: `${replyH}%` }}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 px-1">
+                  <span>{timeline[0]?.label}</span>
+                  <span>{timeline[Math.floor(timeline.length / 2)]?.label}</span>
+                  <span>{timeline[timeline.length - 1]?.label}</span>
+                </div>
+              </div>
+            )
+          })()}
+        </div>
+
+        {/* Recent Replies List (5 cols) */}
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.02)] flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Inbox size={16} className="text-emerald-600" />
+                <h3 className="text-sm font-semibold text-gray-800">Recent Replies</h3>
+              </div>
+              <Link
+                to="/app/pipeline"
+                className="text-xs text-indigo-600 font-medium hover:underline inline-flex items-center gap-1"
+              >
+                <span>Open Pipeline</span>
+                <ChevronRight size={12} />
+              </Link>
+            </div>
+
+            {(() => {
+              const repliesList: RecentReplyItem[] = reportData?.recentReplies || []
+              if (repliesList.length === 0) {
+                return (
+                  <div className="py-10 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                    <Inbox size={22} className="text-slate-300 mx-auto mb-1.5" />
+                    <p className="text-xs font-medium text-slate-700">No inbound replies logged yet</p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      Log prospect responses from a Prospect Detail page to see them here.
+                    </p>
+                  </div>
+                )
+              }
+              return (
+                <div className="space-y-2.5">
+                  {repliesList.slice(0, 4).map((rep) => (
+                    <Link
+                      key={rep._id}
+                      to={rep.prospect?._id ? `/app/prospects/${rep.prospect._id}` : '/app/prospects'}
+                      className="block p-3 rounded-xl border border-slate-200/80 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="text-xs font-semibold text-slate-900 truncate">
+                          {rep.prospect?.domain || 'Prospect Reply'}
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                          {new Date(rep.loggedAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
+                        {rep.body}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              )
+            })()}
           </div>
         </div>
       </div>

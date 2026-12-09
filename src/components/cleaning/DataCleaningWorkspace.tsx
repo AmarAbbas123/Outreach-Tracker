@@ -2014,9 +2014,33 @@ function UploadDatasetModal({
 }) {
   const [file, setFile] = useState<File | null>(null)
   const [name, setName] = useState('')
+  const [sheetNames, setSheetNames] = useState<string[]>([])
+  const [selectedSheet, setSelectedSheet] = useState<string>('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const handleFileSelected = async (chosen: File) => {
+    setFile(chosen)
+    setSheetNames([])
+    setSelectedSheet('')
+    if (!name) {
+      setName(chosen.name.replace(/\.[^/.]+$/, ''))
+    }
+    const lower = chosen.name.toLowerCase()
+    if (lower.endsWith('.xlsx') || lower.endsWith('.xls')) {
+      try {
+        const buffer = await chosen.arrayBuffer()
+        const wb = XLSX.read(buffer, { type: 'array', bookSheets: true })
+        if (wb.SheetNames && wb.SheetNames.length > 0) {
+          setSheetNames(wb.SheetNames)
+          setSelectedSheet(wb.SheetNames[0])
+        }
+      } catch {
+        // Ignore preview error; backend validates workbook on upload
+      }
+    }
+  }
 
   const handleUpload = async (e: FormEvent) => {
     e.preventDefault()
@@ -2030,6 +2054,7 @@ function UploadDatasetModal({
     const formData = new FormData()
     formData.append('file', file)
     if (name.trim()) formData.append('name', name.trim())
+    if (selectedSheet) formData.append('sheetName', selectedSheet)
 
     try {
       const res = await api.post('/datasets/upload', formData, {
@@ -2092,10 +2117,7 @@ function UploadDatasetModal({
                 className="hidden"
                 onChange={(e) => {
                   if (e.target.files && e.target.files[0]) {
-                    setFile(e.target.files[0])
-                    if (!name) {
-                      setName(e.target.files[0].name.replace(/\.[^/.]+$/, ''))
-                    }
+                    handleFileSelected(e.target.files[0])
                   }
                 }}
               />
@@ -2117,6 +2139,25 @@ function UploadDatasetModal({
               )}
             </div>
           </div>
+
+          {sheetNames.length > 1 && (
+            <div>
+              <label className="block text-xs font-semibold uppercase text-gray-600 mb-1">
+                Select Worksheet ({sheetNames.length} found)
+              </label>
+              <select
+                value={selectedSheet}
+                onChange={(e) => setSelectedSheet(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-indigo-500"
+              >
+                {sheetNames.map((sheet) => (
+                  <option key={sheet} value={sheet}>
+                    {sheet}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="flex gap-2 pt-2">
             <button
