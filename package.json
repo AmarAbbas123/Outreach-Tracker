@@ -10,7 +10,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "server": "node server/server.js",
-    "server:dev": "node --watch server/server.js"
+    "server:dev": "node --watch server/server.js",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
