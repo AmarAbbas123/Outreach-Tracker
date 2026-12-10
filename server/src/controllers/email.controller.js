@@ -2,6 +2,7 @@ import EmailLog from '../models/EmailLog.js';
 import EmailTemplate from '../models/EmailTemplate.js';
 import Prospect from '../models/Prospect.js';
 import Task from '../models/Task.js';
+import { logNotification } from '../utils/notification.js';
 
 const POPULATE_PROSPECT = [
   {
@@ -410,6 +411,17 @@ export const logEmailReply = async (req, res, next) => {
         .lean(),
       Prospect.findById(prospect._id).populate(POPULATE_PROSPECT).lean(),
     ]);
+
+    logNotification({
+      workspace: workspaceId,
+      user: req.user?._id,
+      type: 'alert',
+      entityType: 'prospect',
+      entityId: prospect._id,
+      title: 'Prospect Replied!',
+      message: `${prospect.domain} replied: ${resolvedSubject}`,
+      link: `/app/prospects/${prospect._id}`,
+    });
 
     res.status(201).json({
       success: true,

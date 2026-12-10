@@ -5,7 +5,26 @@ import Topbar from './Topbar'
 
 export default function Layout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('outreach_sidebar_collapsed') === 'true'
+    } catch {
+      return false
+    }
+  })
   const location = useLocation()
+
+  const toggleSidebarCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem('outreach_sidebar_collapsed', String(next))
+      } catch {
+        // ignore storage errors
+      }
+      return next
+    })
+  }
 
   // Close mobile drawer whenever location changes
   useEffect(() => {
@@ -28,10 +47,10 @@ export default function Layout() {
   }, [mobileMenuOpen])
 
   return (
-    <div className="flex h-dvh bg-slate-50/70 overflow-hidden relative font-sans text-slate-900">
+    <div className="app-shell flex h-dvh bg-slate-50/70 overflow-hidden relative font-sans text-slate-900">
       {/* Desktop Sidebar (hidden on mobile/tablet) */}
       <div className="hidden lg:flex shrink-0">
-        <Sidebar />
+        <Sidebar collapsed={sidebarCollapsed} onToggleCollapse={toggleSidebarCollapse} />
       </div>
 
       {/* Mobile & Tablet Drawer Backdrop & Slide-out Sidebar */}

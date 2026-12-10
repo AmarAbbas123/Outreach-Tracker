@@ -1,8 +1,9 @@
-import { Bell, Search, ChevronDown, LogOut, Check, Plus, Menu, Globe } from 'lucide-react'
+import { Search, ChevronDown, LogOut, Check, Plus, Menu, Globe } from 'lucide-react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { useState, useRef, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useClient } from '../../context/ClientContext'
+import NotificationsMenu from './NotificationsMenu'
 
 const pageTitles: Record<string, string> = {
   '/app/dashboard': 'Executive Dashboard',
@@ -30,10 +31,12 @@ export default function Topbar({ mobileMenuOpen = false, onToggleMobileMenu }: T
 
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [clientDropdownOpen, setClientDropdownOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [clientSearch, setClientSearch] = useState('')
 
   const profileRef = useRef<HTMLDivElement>(null)
   const clientRef = useRef<HTMLDivElement>(null)
+  const notificationsRef = useRef<HTMLDivElement>(null)
 
   const title =
     pageTitles[pathname] ??
@@ -48,7 +51,7 @@ export default function Topbar({ mobileMenuOpen = false, onToggleMobileMenu }: T
     navigate('/login')
   }
 
-  // Close dropdowns on outside click
+  // Close dropdowns on outside click or Escape key
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
@@ -57,9 +60,23 @@ export default function Topbar({ mobileMenuOpen = false, onToggleMobileMenu }: T
       if (clientRef.current && !clientRef.current.contains(e.target as Node)) {
         setClientDropdownOpen(false)
       }
+      if (notificationsRef.current && !notificationsRef.current.contains(e.target as Node)) {
+        setNotificationsOpen(false)
+      }
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDropdownOpen(false)
+        setClientDropdownOpen(false)
+        setNotificationsOpen(false)
+      }
     }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
   }, [])
 
   const initial = user?.name
@@ -104,7 +121,11 @@ export default function Topbar({ mobileMenuOpen = false, onToggleMobileMenu }: T
         <div className="relative shrink-0" ref={clientRef}>
           <button
             type="button"
-            onClick={() => setClientDropdownOpen(!clientDropdownOpen)}
+            onClick={() => {
+              setClientDropdownOpen((prev) => !prev)
+              setDropdownOpen(false)
+              setNotificationsOpen(false)
+            }}
             className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-medium transition-all ${
               selectedClient
                 ? 'bg-indigo-50/90 border-indigo-200 text-indigo-700 hover:bg-indigo-100/70 shadow-2xs'
@@ -227,29 +248,27 @@ export default function Topbar({ mobileMenuOpen = false, onToggleMobileMenu }: T
 
       {/* Right Controls */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        {/* Quick Add Action Button */}
-        <Link
-          to="/app/prospects"
-          className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium rounded-xl shadow-2xs transition-colors"
-        >
-          <Plus size={13} />
-          <span>Add Leads</span>
-        </Link>
-
         {/* Notifications */}
-        <button
-          type="button"
-          className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors relative"
-          title="Notifications"
-        >
-          <Bell size={16} />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-indigo-600 rounded-full ring-2 ring-white" />
-        </button>
+        <div ref={notificationsRef}>
+          <NotificationsMenu
+            isOpen={notificationsOpen}
+            onToggle={() => {
+              setNotificationsOpen((prev) => !prev)
+              setDropdownOpen(false)
+              setClientDropdownOpen(false)
+            }}
+            onClose={() => setNotificationsOpen(false)}
+          />
+        </div>
 
         {/* Profile menu */}
         <div className="relative" ref={profileRef}>
           <button
-            onClick={() => setDropdownOpen(!dropdownOpen)}
+            onClick={() => {
+              setDropdownOpen((prev) => !prev)
+              setNotificationsOpen(false)
+              setClientDropdownOpen(false)
+            }}
             className="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-xl hover:bg-slate-100 transition-colors"
           >
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white text-xs font-medium flex items-center justify-center shrink-0 shadow-2xs">

@@ -17,6 +17,7 @@ import EmailLog from '../src/models/EmailLog.js';
 import EmailTemplate from '../src/models/EmailTemplate.js';
 import Task from '../src/models/Task.js';
 import Link from '../src/models/Link.js';
+import Notification from '../src/models/Notification.js';
 
 function queryStub(result) {
   const q = {
@@ -406,5 +407,84 @@ describe('Outreach Tracker Backend API', () => {
     assert.equal(patchRes.status, 200);
     assert.equal(patchBody.data.link.status, 'lost');
     assert.ok(capturedSet.lostDate instanceof Date);
+  });
+
+  it('GET/PATCH/POST/DELETE /notifications lists, counts, marks read, and validates IDs', async () => {
+    mockAuthenticatedUser();
+    const notifId = new mongoose.Types.ObjectId();
+
+    mock.method(Notification, 'find', () =>
+      queryStub([
+        {
+          _id: notifId,
+          workspace: workspaceId,
+          title: 'Prospect Replied!',
+          message: 'example.com replied',
+          type: 'alert',
+          entityType: 'prospect',
+          link: `/app/prospects/${prospectId}`,
+          isRead: false,
+          createdAt: new Date().toISOString(),
+        },
+      ])
+    );
+    mock.method(Notification, 'countDocuments', async (filter) => (filter?.isRead === false ? 1 : 1));
+    mock.method(Notification, 'findOneAndUpdate', () =>
+      queryStub({ _id: notifId, isRead: true })
+    );
+    mock.method(Notification, 'updateMany', async () => ({ modifiedCount: 1 }));
+    mock.method(Notification, 'findOneAndDelete', () =>
+      queryStub({ _id: notifId })
+    );
+    mock.method(Notification, 'deleteMany', async () => ({ deletedCount: 1 }));
+
+    const listRes = await fetch(`${baseUrl}/notifications?limit=25`, {
+      headers: { Authorization: authHeader },
+    });
+    const listBody = await listRes.json();
+    assert.equal(listRes.status, 200);
+    assert.equal(listBody.data.notifications.length, 1);
+    assert.equal(listBody.data.unreadCount, 1);
+
+    const countRes = await fetch(`${baseUrl}/notifications/unread-count`, {
+      headers: { Authorization: authHeader },
+    });
+    const countBody = await countRes.json();
+    assert.equal(countRes.status, 200);
+    assert.equal(countBody.data.unreadCount, 1);
+
+    const badIdRes = await fetch(`${baseUrl}/notifications/not-an-object-id/read`, {
+      method: 'PATCH',
+      headers: { Authorization: authHeader },
+    });
+    assert.equal(badIdRes.status, 404);
+
+    const readRes = await fetch(`${baseUrl}/notifications/${notifId}/read`, {
+      method: 'PATCH',
+      headers: { Authorization: authHeader },
+    });
+    const readBody = await readRes.json();
+    assert.equal(readRes.status, 200);
+    assert.equal(readBody.data.notification.isRead, true);
+
+    const markAllRes = await fetch(`${baseUrl}/notifications/mark-all-read`, {
+      method: 'POST',
+      headers: { Authorization: authHeader },
+    });
+    const markAllBody = await markAllRes.json();
+    assert.equal(markAllRes.status, 200);
+    assert.equal(markAllBody.data.unreadCount, 0);
+
+    const delRes = await fetch(`${baseUrl}/notifications/${notifId}`, {
+      method: 'DELETE',
+      headers: { Authorization: authHeader },
+    });
+    assert.equal(delRes.status, 200);
+
+    const clearRes = await fetch(`${baseUrl}/notifications`, {
+      method: 'DELETE',
+      headers: { Authorization: authHeader },
+    });
+    assert.equal(clearRes.status, 200);
   });
 });

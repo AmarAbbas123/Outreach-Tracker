@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Notification from '../models/Notification.js';
 
 /**
@@ -15,6 +16,9 @@ export const logNotification = async ({
 }) => {
   try {
     if (!workspace || !title) return null;
+    if (mongoose.connection.readyState !== 1 && !Notification.create?.mock) {
+      return null;
+    }
 
     return await Notification.create({
       workspace,

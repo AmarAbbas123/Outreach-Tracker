@@ -6,6 +6,7 @@ import Blacklist from '../models/Blacklist.js';
 import EmailLog from '../models/EmailLog.js';
 import Task from '../models/Task.js';
 import normalizeDomain from '../utils/normalizeDomain.js';
+import { logNotification } from '../utils/notification.js';
 
 // GET /prospects?campaign=&status=&tag=&country=&listName=&q=&page=1&limit=25
 export const listProspects = async (req, res, next) => {
@@ -241,6 +242,19 @@ export const getProspect = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Prospect not found.' });
     }
 
+    if (status === 'won') {
+      logNotification({
+        workspace: workspaceId,
+        user: req.user?._id,
+        type: 'update',
+        entityType: 'prospect',
+        entityId: prospect._id,
+        title: 'Prospect Won!',
+        message: `${prospect.domain} moved to Won.`,
+        link: `/app/prospects/${prospect._id}`,
+      });
+    }
+
     res.json({ success: true, data: { prospect } });
   } catch (err) {
     next(err);
@@ -295,6 +309,19 @@ export const updateProspect = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Prospect not found.' });
     }
 
+    if (status === 'won') {
+      logNotification({
+        workspace: workspaceId,
+        user: req.user?._id,
+        type: 'update',
+        entityType: 'prospect',
+        entityId: prospect._id,
+        title: 'Prospect Won!',
+        message: `${prospect.domain} moved to Won.`,
+        link: `/app/prospects/${prospect._id}`,
+      });
+    }
+
     res.json({ success: true, data: { prospect } });
   } catch (err) {
     if (err.code === 11000) {
@@ -332,6 +359,19 @@ export const updateStatus = async (req, res, next) => {
 
     if (!prospect) {
       return res.status(404).json({ success: false, message: 'Prospect not found.' });
+    }
+
+    if (status === 'won') {
+      logNotification({
+        workspace: workspaceId,
+        user: req.user?._id,
+        type: 'update',
+        entityType: 'prospect',
+        entityId: prospect._id,
+        title: 'Prospect Won!',
+        message: `${prospect.domain} moved to Won.`,
+        link: `/app/prospects/${prospect._id}`,
+      });
     }
 
     res.json({ success: true, data: { prospect } });
@@ -621,6 +661,17 @@ export const importCSV = async (req, res, next) => {
     if (toInsert.length > 0) {
       const inserted = await Prospect.insertMany(toInsert, { ordered: false });
       importedCount = inserted.length;
+      if (importedCount > 0) {
+        logNotification({
+          workspace: workspaceId,
+          user: req.user?._id,
+          type: 'create',
+          entityType: 'prospect',
+          title: 'Leads Imported',
+          message: `Imported ${importedCount} prospect${importedCount === 1 ? '' : 's'} into your database.`,
+          link: '/app/prospects',
+        });
+      }
     }
 
     res.json({

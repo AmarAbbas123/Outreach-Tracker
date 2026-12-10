@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Notification from '../models/Notification.js';
 
 // GET /notifications?unreadOnly=false&limit=30&page=1
@@ -61,6 +62,9 @@ export const getUnreadCount = async (req, res, next) => {
 // PATCH /notifications/:id/read
 export const markAsRead = async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Notification not found.' });
+    }
     const notification = await Notification.findOneAndUpdate(
       { _id: req.params.id, workspace: req.workspaceId },
       { $set: { isRead: true } },
@@ -99,6 +103,9 @@ export const markAllAsRead = async (req, res, next) => {
 // DELETE /notifications/:id
 export const deleteNotification = async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Notification not found.' });
+    }
     const notification = await Notification.findOneAndDelete({
       _id: req.params.id,
       workspace: req.workspaceId,

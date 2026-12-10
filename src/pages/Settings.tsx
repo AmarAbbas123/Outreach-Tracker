@@ -27,7 +27,7 @@ import {
   X,
   AlertTriangle,
 } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import api, { setAccessToken } from '../api/client'
 import { useAuth } from '../context/AuthContext'
@@ -78,9 +78,10 @@ interface TagItem {
 export default function Settings() {
   const { user, updateUser, logout } = useAuth()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const queryClient = useQueryClient()
 
-  const [activeTab, setActiveTab] = useState<
+  type SettingsTabId =
     | 'profile'
     | 'outreach'
     | 'blacklist'
@@ -89,7 +90,28 @@ export default function Settings() {
     | 'workspace'
     | 'integrations'
     | 'notifications'
-  >('profile')
+
+  const validTabs: SettingsTabId[] = [
+    'profile',
+    'outreach',
+    'blacklist',
+    'tags',
+    'security',
+    'workspace',
+    'integrations',
+    'notifications',
+  ]
+
+  const tabParam = searchParams.get('tab') as SettingsTabId | null
+  const [activeTab, setActiveTab] = useState<SettingsTabId>(
+    tabParam && validTabs.includes(tabParam) ? tabParam : 'profile'
+  )
+
+  useEffect(() => {
+    if (tabParam && validTabs.includes(tabParam)) {
+      setActiveTab(tabParam)
+    }
+  }, [tabParam])
 
   // Profile Form State
   const [name, setName] = useState(user?.name || '')
