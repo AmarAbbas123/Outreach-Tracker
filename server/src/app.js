@@ -28,6 +28,24 @@ const devOrigins =
 
 const allowedOrigins = Array.from(new Set([...envOrigins, ...devOrigins]));
 
+const isLocalNetworkOrigin = (origin) => {
+  try {
+    const url = new URL(origin);
+    if (!['http:', 'https:'].includes(url.protocol)) return false;
+    const hostname = url.hostname.toLowerCase();
+    if (hostname === 'localhost' || hostname === '127.0.0.1') return true;
+    const octets = hostname.split('.').map(Number);
+    if (octets.length !== 4 || octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false;
+    return (
+      octets[0] === 10 ||
+      (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) ||
+      (octets[0] === 192 && octets[1] === 168)
+    );
+  } catch {
+    return false;
+  }
+};
+
 app.use(
   helmet({
     // Keep external favicon images (e.g. Google S2) working if Express also serves dist/
@@ -42,7 +60,7 @@ app.use(
       if (allowedOrigins.includes(normalized)) return callback(null, true);
       if (
         process.env.NODE_ENV !== 'production' &&
-        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalized)
+        isLocalNetworkOrigin(normalized)
       ) {
         return callback(null, true);
       }

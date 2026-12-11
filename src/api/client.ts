@@ -10,7 +10,9 @@ export const getAccessToken = () => accessToken;
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
-  (import.meta.env.PROD ? '/api/v1' : 'http://localhost:5000/api/v1');
+  (import.meta.env.PROD
+    ? '/api/v1'
+    : `${window.location.protocol}//${window.location.hostname}:5000/api/v1`);
 
 const api = axios.create({
   baseURL: API_BASE_URL,

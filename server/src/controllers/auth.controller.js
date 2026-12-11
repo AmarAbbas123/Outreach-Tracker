@@ -175,9 +175,23 @@ export const forgotPassword = async (req, res, next) => {
       );
 
       const requestOrigin = req.headers.origin;
-      const isLocalOrigin =
-        typeof requestOrigin === 'string' &&
-        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(requestOrigin);
+      let isLocalOrigin = false;
+      if (typeof requestOrigin === 'string') {
+        try {
+          const originUrl = new URL(requestOrigin);
+          const host = originUrl.hostname.toLowerCase();
+          const octets = host.split('.').map(Number);
+          isLocalOrigin =
+            ['http:', 'https:'].includes(originUrl.protocol) &&
+            (host === 'localhost' || host === '127.0.0.1' ||
+              (octets.length === 4 && octets.every((part) => Number.isInteger(part) && part >= 0 && part <= 255) &&
+                (octets[0] === 10 ||
+                  (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) ||
+                  (octets[0] === 192 && octets[1] === 168))));
+        } catch {
+          isLocalOrigin = false;
+        }
+      }
 
       const clientUrl = (
         (process.env.NODE_ENV !== 'production' && isLocalOrigin ? requestOrigin : null) ||

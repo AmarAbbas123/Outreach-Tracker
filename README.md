@@ -53,6 +53,10 @@ npm run server:dev
 npm run dev
 ```
 
+### Share on the Same Wi-Fi
+
+Start the backend and frontend using the commands above. The frontend listens on the local network, and its API requests follow the same host to your backend on port `5000`. On the computer running the app, find its Wi-Fi IPv4 address with `ipconfig` (Windows) or `ip addr` (Linux). On another device connected to that Wi-Fi, open `http://<computer-ip>:5173` (for example, `http://192.168.1.25:5173`). If prompted, allow Node.js through the computer's private-network firewall. Keep both development servers running while sharing.
+
 ### Running Tests & Type Checks
 
 ```bash
